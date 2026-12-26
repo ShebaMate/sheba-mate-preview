@@ -14,6 +14,10 @@ const customerChecks = [
   ["offer notice hidden for priced options", "selectedOffer.hidden=!!option||!getServiceOfferActive(s)"],
   ["offer fields retained in Firestore mapping", "offerDiscountPercent: Number.isFinite(Number(service.offerDiscountPercent))"],
   ["booking total parsed from selected displayed price", "selectedServiceValue.match(/₹\\s*([\\d,]+(?:\\.\\d{1,2})?)/)"],
+  ["booking selection uses discounted base price", "const price=option?option.price:getServiceBasePrice(service)"],
+  ["booking selection writes the displayed selected price", 'const value=option?service.name+" - "+option.name+" - ₹"+price:service.name+" - ₹"+price'],
+  ["booking total is saved as the selected service price", "totalPrice:serviceTotal"],
+  ["booking balance is calculated from the selected service price", "balanceDue:Math.max(0,serviceTotal-advanceAmount)"],
 ];
 for (const [label, needle] of customerChecks) {
   assert.ok(customer.includes(needle), `Customer Preview missing ${label}`);
