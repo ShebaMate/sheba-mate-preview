@@ -31,5 +31,7 @@ jobs:
         run: npm run build:web
       - name: Check inline JavaScript
         run: node scripts/check-inline-scripts.mjs index.html admin/index.html
+      - name: Check per-service offer integration
+        run: node scripts/check-service-offers.mjs
       - name: Confirm welcome video is packaged
         run: test -s www/VID_20261216012132.mp4
