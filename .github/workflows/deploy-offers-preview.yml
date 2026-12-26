@@ -34,11 +34,16 @@ jobs:
         with:
           ref: main
           path: site
-      - name: Add offers branch under isolated path
+      - name: Checkout offers feature branch separately
         uses: actions/checkout@v4
         with:
           ref: feature/per-service-offers
-          path: site/offers-preview
+          path: offers-preview
+      - name: Add isolated offers Preview folder
+        run: |
+          mkdir -p site/offers-preview
+          cp -a offers-preview/. site/offers-preview/
+          rm -rf site/offers-preview/.git
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload combined website
