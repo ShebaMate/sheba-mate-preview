@@ -6,10 +6,14 @@ const admin = readFileSync("admin/index.html", "utf8");
 
 const customerChecks = [
   ["active-offer guard", "function getServiceOfferActive(service)"],
-  ["discounted base price", "function getServiceBasePrice(service)"],
-  ["offer display markup", "function renderServiceOfferMarkup(service)"],
-  ["offer fields in Firestore mapping", "offerOriginalPrice"],
-  ["booking total parsed from selected price", "selectedServiceValue.match(/₹\\s*([\\d,]+(?:\\.\\d{1,2})?)/)"],
+  ["discounted standard-service price", "function getServiceBasePrice(service)"],
+  ["offer markup with crossed-out original price", "function renderServiceOfferMarkup(service)"],
+  ["offer markup used in service cards", "${renderServiceOfferMarkup(s)}"],
+  ["offer price shown in service detail", "servicePriceIntro"],
+  ["detail standard price uses active offer", "getServiceBasePrice(s)"],
+  ["offer notice hidden for priced options", "selectedOffer.hidden=!!option||!getServiceOfferActive(s)"],
+  ["offer fields retained in Firestore mapping", "offerDiscountPercent: Number.isFinite(Number(service.offerDiscountPercent))"],
+  ["booking total parsed from selected displayed price", "selectedServiceValue.match(/₹\\s*([\\d,]+(?:\\.\\d{1,2})?)/)"],
 ];
 for (const [label, needle] of customerChecks) {
   assert.ok(customer.includes(needle), `Customer Preview missing ${label}`);
@@ -19,12 +23,16 @@ const adminChecks = [
   ["offer toggle", 'id="serviceOfferEnabled"'],
   ["original price field", 'id="serviceOfferOriginalPrice"'],
   ["offer price field", 'id="serviceOfferPrice"'],
-  ["discount calculation", "(offerOriginalPrice - offerPrice) / offerOriginalPrice * 100"],
-  ["offer validation", "offerPrice >= offerOriginalPrice"],
+  ["discount auto-calculation", "(original-offer)/original*100"],
+  ["discount calculation on save", "(offerOriginalPrice - offerPrice) / offerOriginalPrice * 100"],
+  ["offer price validation", "offerPrice >= offerOriginalPrice"],
+  ["edit restores saved offer toggle and prices", 'checked = item.offerEnabled === true'],
+  ["edit recalculates displayed discount", "updateServiceOfferDiscount();"],
+  ["disabled offer retains saved values", "Number(old?.offerOriginalPrice) || 0"],
   ["Firestore offer persistence", "offerEnabled, offerOriginalPrice, offerPrice, offerDiscountPercent"],
 ];
 for (const [label, needle] of adminChecks) {
   assert.ok(admin.includes(needle), `Admin Preview missing ${label}`);
 }
 
-console.log("Per-service offer integration checks passed.");
+console.log("Per-service offer UI, pricing, edit, persistence, and booking integration checks passed.");
