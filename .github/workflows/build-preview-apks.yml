@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - feature/per-service-offers
     paths:
       - "index.html"
       - "admin/index.html"
