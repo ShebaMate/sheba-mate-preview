@@ -1,0 +1,50 @@
+name: Deploy ShebaMate Offers Preview
+
+on:
+  push:
+    branches:
+      - feature/per-service-offers
+    paths:
+      - "index.html"
+      - "admin/**"
+      - "assets/**"
+      - "images/**"
+      - "styles/**"
+      - "scripts/**"
+      - ".github/workflows/deploy-offers-preview.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "github-pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current live Preview (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+      - name: Add offers branch under isolated path
+        uses: actions/checkout@v4
+        with:
+          ref: feature/per-service-offers
+          path: site/offers-preview
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload combined website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
