@@ -29,6 +29,7 @@ const adminChecks = [
   ["edit restores saved offer toggle and prices", 'checked = item.offerEnabled === true'],
   ["edit recalculates displayed discount", "updateServiceOfferDiscount();"],
   ["disabled offer retains saved values", "Number(old?.offerOriginalPrice) || 0"],
+  ["regular price follows offer original price", "price: offerEnabled ? offerOriginalPrice : price"],
   ["Firestore offer persistence", "offerEnabled, offerOriginalPrice, offerPrice, offerDiscountPercent"],
 ];
 for (const [label, needle] of adminChecks) {
