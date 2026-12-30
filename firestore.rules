@@ -120,9 +120,37 @@ service cloud.firestore {
     }
 
     match /orderTracking/{bookingId} {
-      allow get: if true;
+      // Public tracking contains status only; partner identity and phone are stored separately.
+      allow get: if !resource.data.keys().hasAny(['partnerName', 'partnerPhone']);
       allow list: if false;
-      allow create, update: if isAdmin() && validTracking();
+      allow create, update: if isAdmin() && validTracking()
+        && !request.resource.data.keys().hasAny(['partnerName', 'partnerPhone']);
+      allow delete: if isAdmin();
+    }
+
+    match /partnerAssignments/{bookingId} {
+      allow get: if get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+        && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['partnerName','updatedAt'])
+        && request.resource.data.partnerName is string
+        && request.resource.data.partnerName.size() > 0
+        && request.resource.data.partnerName.size() <= 80
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
+    match /partnerContacts/{bookingId} {
+      allow get: if get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+        && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['partnerPhone','updatedAt'])
+        && request.resource.data.partnerPhone is string
+        && request.resource.data.partnerPhone.size() >= 7
+        && request.resource.data.partnerPhone.size() <= 20
+        && request.resource.data.updatedAt is timestamp;
       allow delete: if isAdmin();
     }
 
