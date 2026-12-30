@@ -564,6 +564,8 @@ try {
     const d=aiSnap.exists()?aiSnap.data():{};
     const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
      const trackingEnabled=d.trackingEnabled!==false;
+      window.__shebaMatePartnerDetailsEnabled=d.partnerDetailsEnabled!==false;
+      window.__shebaMatePartnerCallEnabled=d.partnerCallEnabled!==false;
      window.__shebaMateTrackingEnabled=trackingEnabled;
      const trackingNav=document.getElementById("myOrdersNav");
      const trackingSection=document.getElementById("myOrders");
@@ -1633,8 +1635,8 @@ try{
   });
   card.appendChild(timeline);
  }
- if(data.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+data.partnerName;card.appendChild(partner);}
- if(data.partnerPhone){const call=document.createElement("a");call.href="tel:"+data.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+data.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
+ if(window.__shebaMatePartnerDetailsEnabled!==false&&data.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+data.partnerName;card.appendChild(partner);}
+ if(window.__shebaMatePartnerCallEnabled!==false&&data.partnerPhone){const call=document.createElement("a");call.href="tel:"+data.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+data.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
  if(data.updatedAt?.toDate){
   const updated=document.createElement("p");updated.textContent="Last updated: "+data.updatedAt.toDate().toLocaleString();card.appendChild(updated);
  }
