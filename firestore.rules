@@ -155,6 +155,7 @@ service cloud.firestore {
           && request.resource.data.updatedAt is timestamp)
         || (request.auth != null && resource.data.partnerUid == request.auth.token.email
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted','rejected','acceptedAt','updatedAt'])
+          && resource.data.accepted == false && resource.data.rejected == false
           && request.resource.data.accepted is bool && request.resource.data.rejected is bool
           && request.resource.data.accepted != request.resource.data.rejected
           && request.resource.data.updatedAt is timestamp
