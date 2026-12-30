@@ -427,6 +427,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
 <body>
+<div id="customerAppDisabledNotice" hidden style="position:fixed;inset:0;z-index:999999;background:linear-gradient(145deg,#102b61,#0879e8);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:Arial,sans-serif"><div style="max-width:420px"><div style="font-size:54px">🛠️</div><h1>Sheba Mate সাময়িকভাবে বন্ধ</h1><p>আমরা খুব শীঘ্রই আবার ফিরে আসছি। অনুগ্রহ করে কিছুক্ষণ পরে চেষ্টা করুন।</p></div></div>
 
 <div id="welcomeScreen" role="dialog" aria-modal="true" aria-label="Sheba Mate welcome">
   <div class="welcomeGlow" aria-hidden="true"></div><div class="welcomeGlow two" aria-hidden="true"></div>
@@ -563,7 +564,7 @@ try {
   onSnapshot(doc(db,"settings","public"),aiSnap=>{
     const d=aiSnap.exists()?aiSnap.data():{};
     const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
-     const trackingEnabled=d.trackingEnabled!==false;
+     const customerAppEnabled=d.customerAppEnabled!==false;const disabledNotice=document.getElementById("customerAppDisabledNotice");if(disabledNotice){disabledNotice.hidden=customerAppEnabled;disabledNotice.style.display=customerAppEnabled?"none":"flex";}document.body.style.overflow=customerAppEnabled?"":"hidden";const trackingEnabled=d.trackingEnabled!==false;
       window.__shebaMatePartnerDetailsEnabled=d.partnerDetailsEnabled!==false;
       window.__shebaMatePartnerCallEnabled=d.partnerCallEnabled!==false;
      window.__shebaMateTrackingEnabled=trackingEnabled;
