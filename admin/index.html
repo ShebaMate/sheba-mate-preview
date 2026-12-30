@@ -1000,9 +1000,9 @@ function loadAdminBookings() {
           await updateDoc(doc(db, "bookings", bookingDoc.id), {
             partnerName: name, partnerPhone: phone, status: "Accepted", updatedAt: serverTimestamp()
           });
-          await setDoc(doc(db, "orderTracking", bookingDoc.id), {
-            partnerName: name, partnerPhone: phone, status: "Accepted", updatedAt: serverTimestamp()
-          }, { merge: true });
+          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerName:name,updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Accepted",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
           assignPartner.textContent = "Partner Saved ✓";
         } catch (error) {
           assignPartner.textContent = "Retry";
@@ -1039,9 +1039,7 @@ function loadAdminBookings() {
           await updateDoc(doc(db, "bookings", bookingDoc.id), {
             status: selectedStatus, updatedAt: serverTimestamp()
           });
-          await setDoc(doc(db, "orderTracking", bookingDoc.id), {
-            status: selectedStatus, updatedAt: serverTimestamp()
-          }, { merge: true });
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:selectedStatus,updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
           save.textContent = "Updated ✓";
         } catch (error) {
           recentlyUpdatedBookingStatuses.delete(bookingDoc.id);
@@ -1051,7 +1049,7 @@ function loadAdminBookings() {
           save.disabled = false;
         }
       });
-      const paymentReview=document.createElement("button");paymentReview.type="button";paymentReview.textContent=item.paymentStatus==="paid_verified"?"Advance Verified ✓":item.paymentStatus==="pending_verification"?"Verify ₹"+Number(item.advanceAmount||0).toLocaleString("en-IN")+" Advance":"No UPI Advance to Verify";paymentReview.disabled=item.paymentStatus!=="pending_verification";paymentReview.addEventListener("click",async()=>{paymentReview.disabled=true;paymentReview.textContent="Verifying…";try{await updateDoc(doc(db,"bookings",bookingDoc.id),{paymentStatus:"paid_verified",status:"Accepted",paymentVerifiedAt:serverTimestamp(),updatedAt:serverTimestamp()});await setDoc(doc(db,"orderTracking",bookingDoc.id),{status:"Accepted",paymentStatus:"paid_verified",updatedAt:serverTimestamp()},{merge:true});paymentReview.textContent="Advance Verified ✓ · Booking Accepted";}catch(error){paymentReview.disabled=false;paymentReview.textContent="Retry Verify";serviceMessage.textContent="Payment verification update failed: "+(error.code||error.message||"unknown error");}});row.append(details, paymentReview, status, save);
+      const paymentReview=document.createElement("button");paymentReview.type="button";paymentReview.textContent=item.paymentStatus==="paid_verified"?"Advance Verified ✓":item.paymentStatus==="pending_verification"?"Verify ₹"+Number(item.advanceAmount||0).toLocaleString("en-IN")+" Advance":"No UPI Advance to Verify";paymentReview.disabled=item.paymentStatus!=="pending_verification";paymentReview.addEventListener("click",async()=>{paymentReview.disabled=true;paymentReview.textContent="Verifying…";try{await updateDoc(doc(db,"bookings",bookingDoc.id),{paymentStatus:"paid_verified",status:"Accepted",paymentVerifiedAt:serverTimestamp(),updatedAt:serverTimestamp()});await setDoc(doc(db,"orderTracking",bookingDoc.id),{status:"Accepted",paymentStatus:"paid_verified",updatedAt:serverTimestamp()});paymentReview.textContent="Advance Verified ✓ · Booking Accepted";}catch(error){paymentReview.disabled=false;paymentReview.textContent="Retry Verify";serviceMessage.textContent="Payment verification update failed: "+(error.code||error.message||"unknown error");}});row.append(details, paymentReview, status, save);
       container.appendChild(row);
     });
   }, (error) => {
