@@ -19,7 +19,8 @@ service cloud.firestore {
         'createdAt', 'serviceArea',
         'serviceAreaId', 'serviceAreaName',
         'serviceId', 'items', 'totalPrice', 'itemCount', 'price',
-        'paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'
+        'paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId',
+        'quantity', 'unitPrice', 'pricingType'
       ])
       && request.resource.data['name'] is string
       && request.resource.data['name'].size() >= 2
@@ -47,6 +48,16 @@ service cloud.firestore {
       && (!request.resource.data.keys().hasAny(['totalPrice']) || ((request.resource.data['totalPrice'] is int || request.resource.data['totalPrice'] is float) && request.resource.data['totalPrice'] >= 0))
       && (!request.resource.data.keys().hasAny(['itemCount']) || (request.resource.data['itemCount'] is int && request.resource.data['itemCount'] > 0))
       && (!request.resource.data.keys().hasAny(['price']) || ((request.resource.data['price'] is int || request.resource.data['price'] is float) && request.resource.data['price'] >= 0))
+      // Quantity fields are optional for older bookings; when present, require a complete valid quantity record.
+      && (!request.resource.data.keys().hasAny(['quantity', 'unitPrice', 'pricingType'])
+        || (request.resource.data.keys().hasAll(['quantity', 'unitPrice', 'pricingType'])
+          && request.resource.data['quantity'] is int
+          && request.resource.data['quantity'] >= 1
+          && request.resource.data['quantity'] <= 99
+          && (request.resource.data['unitPrice'] is int || request.resource.data['unitPrice'] is float)
+          && request.resource.data['unitPrice'] >= 0
+          && request.resource.data['pricingType'] is string
+          && request.resource.data['pricingType'].size() <= 40))
       // Payment fields are optional for older app versions; when present, require a complete valid payment record.
       && (!request.resource.data.keys().hasAny(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'])
         || (request.resource.data.keys().hasAll(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue'])
