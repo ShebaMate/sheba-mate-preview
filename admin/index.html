@@ -1002,7 +1002,7 @@ function loadAdminBookings() {
         }
         assignPartner.disabled = true; assignPartner.textContent = "Saving...";
         try {
-          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,service:String(item.service||"").slice(0,160),date:String(item.date||"").slice(0,40),time:String(item.time||"").slice(0,40),serviceAreaName:String(item.serviceAreaName||"").slice(0,120),itemCount:Number(item.itemCount||item.quantity||1),totalPrice:Number(item.totalPrice||item.price||0),updatedAt:serverTimestamp()});
           await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
           // Assignment is not acceptance: customer tracking remains Pending until partner accepts.
           await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
