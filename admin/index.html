@@ -906,6 +906,7 @@ function loadAdminBookings() {
         ["Customer Name", item.name, false],
         ["Phone", item.phone, false],
         ["Service", item.service, false],
+        ...(Number(item.quantity)>1?[["Quantity", String(item.quantity)+" "+(String(item.pricingType||"").toLowerCase().includes("hour")?"hours":"units")+" × ₹"+Number(item.unitPrice||0).toFixed(2), false]]:[]),
         ["Date & Time", [item.date, item.time].filter(Boolean).join(" · "), false],
         ["Service Area", item.serviceArea, false],
         ["Address", item.address, true],
