@@ -164,7 +164,7 @@ service cloud.firestore {
 
     match /partnerContacts/{bookingId} {
       allow get: if isAdmin()
-        || (request.auth != null && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+        || (get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
           && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
           && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false);
       allow list: if false;
