@@ -155,6 +155,7 @@ small{color:#68758b}
 <section id="bookings">
 <h3>Bookings & Orders</h3>
 <div class="item"><strong>Customer Booking Tracking</strong><p><small>Turn the customer-side My Orders tracking feature ON or OFF. Existing bookings and their statuses are not deleted.</small></p><button id="trackingMasterToggle" type="button">Booking Tracking: ON</button><p id="trackingMasterMessage" role="status">Loading tracking setting…</p></div>
+<div class="item"><strong>Partner Details Controls</strong><p><small>Admin controls whether customers can see assigned partner details and call the partner. Partner assignment remains per booking.</small></p><button id="partnerDetailsToggle" type="button">Partner Details: ON</button><button id="partnerCallToggle" type="button">Partner Call: ON</button><p id="partnerControlsMessage" role="status">Loading partner controls…</p></div>
 <div id="bookingRecords"><small>Loading customer bookings...</small></div>
 </section>
 <section id="locations">
@@ -367,6 +368,13 @@ const loginButton = document.getElementById("loginButton");
 
 let dashboardListenersStarted = false;
 let trackingEnabled = true;
+let partnerDetailsEnabled=true,partnerCallEnabled=true;
+const partnerDetailsToggle=document.getElementById("partnerDetailsToggle"),partnerCallToggle=document.getElementById("partnerCallToggle"),partnerControlsMessage=document.getElementById("partnerControlsMessage");
+function renderPartnerControls(){for(const [button,label,on] of [[partnerDetailsToggle,"Partner Details",partnerDetailsEnabled],[partnerCallToggle,"Partner Call",partnerCallEnabled]]){button.textContent=label+": "+(on?"ON":"OFF");button.style.background=on?"#16834a":"#64748b";button.style.color="#fff";}}
+async function savePartnerControls(){try{await setDoc(doc(db,"settings","public"),{partnerDetailsEnabled,partnerCallEnabled,updatedAt:serverTimestamp()},{merge:true});const verify=await getDoc(doc(db,"settings","public"));if(!verify.exists()||(verify.data().partnerDetailsEnabled!==false)!==partnerDetailsEnabled||(verify.data().partnerCallEnabled!==false)!==partnerCallEnabled)throw new Error("Save verification did not match.");partnerControlsMessage.textContent="Partner display settings saved.";return true;}catch(e){partnerControlsMessage.textContent="Save failed: "+(e.code||e.message||"unknown error");return false;}}
+async function loadPartnerControls(){try{const snap=await getDoc(doc(db,"settings","public"));const d=snap.exists()?snap.data():{};partnerDetailsEnabled=d.partnerDetailsEnabled!==false;partnerCallEnabled=d.partnerCallEnabled!==false;renderPartnerControls();partnerControlsMessage.textContent="Partner display settings loaded.";}catch(e){partnerControlsMessage.textContent="Could not load settings: "+(e.code||e.message);}}
+async function togglePartnerControl(which){const button=which==="details"?partnerDetailsToggle:partnerCallToggle;const old=which==="details"?partnerDetailsEnabled:partnerCallEnabled;button.disabled=true;if(which==="details")partnerDetailsEnabled=!old;else partnerCallEnabled=!old;renderPartnerControls();if(!await savePartnerControls()){if(which==="details")partnerDetailsEnabled=old;else partnerCallEnabled=old;renderPartnerControls();}button.disabled=false;}
+partnerDetailsToggle.addEventListener("click",()=>togglePartnerControl("details"));partnerCallToggle.addEventListener("click",()=>togglePartnerControl("call"));
 const trackingMasterToggle = document.getElementById("trackingMasterToggle");
 const trackingMasterMessage = document.getElementById("trackingMasterMessage");
 function renderTrackingMasterToggle(){
@@ -573,6 +581,7 @@ function showAdmin(user) {
   if (authorised) {
     startDashboardLiveCounts();
     loadTrackingMasterSetting();
+    loadPartnerControls();
     smStart();
     startPreviewLocationSettings();
     loadTickerGlowSetting();
