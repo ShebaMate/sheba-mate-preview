@@ -1193,6 +1193,8 @@ function chooseService(index, optionIndex){
  const value=option?service.name+" - "+option.name+" - ₹"+price:service.name+" - ₹"+price;
  const select=document.getElementById("serviceChoice");
  select.value=value;
+ bookingQuantity=1;
+ updateBookingQuantityControl();
  document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openServiceDetails(index){
