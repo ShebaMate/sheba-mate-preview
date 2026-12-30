@@ -1571,8 +1571,8 @@ async function renderSavedBookingIds(){
   if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
   if(order.time){const time=document.createElement("p");time.textContent="Time: "+order.time;card.appendChild(time);}
   const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[normalizeOrderStatus(order.status)];card.appendChild(status);
-  if(order.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+order.partnerName;card.appendChild(partner);}
-  if(order.partnerPhone){const call=document.createElement("a");call.href="tel:"+order.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+order.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
+  // Partner details are fetched from gated documents only after acceptance.
+  delete order.partnerName; delete order.partnerPhone;
   const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
   const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
@@ -1588,11 +1588,19 @@ async function renderSavedBookingIds(){
     const trackingData=snap.data();
     const latest=normalizeOrderStatus(trackingData.status);
     order.status=latest;
-    if(trackingData.partnerName)order.partnerName=String(trackingData.partnerName);
-    if(trackingData.partnerPhone)order.partnerPhone=String(trackingData.partnerPhone);
+    delete order.partnerName; delete order.partnerPhone;
     const card=cardsHost.querySelector('[data-order-id="'+CSS.escape(order.id)+'"]');
     const badge=card?.querySelector(".orderStatusBadge");
     if(badge){badge.textContent=latest;badge.className="orderStatusBadge "+statusClassName(latest);}
+    if(latest==="Accepted" && card && window.__shebaMatePartnerDetailsEnabled!==false){
+     const db=window.shebaMateFirebase.db,getDoc=window.shebaMateFirebase.getDoc,doc=window.shebaMateFirebase.doc;
+     const assignment=await getDoc(doc(db,"partnerAssignments",order.id));
+     if(assignment.exists()){
+      const partnerName=String(assignment.data().partnerName||"");order.partnerName=partnerName;
+      if(partnerName){const line=document.createElement("p");line.textContent="পার্টনার: "+partnerName;card.appendChild(line);}
+      if(window.__shebaMatePartnerCallEnabled!==false){const contact=await getDoc(doc(db,"partnerContacts",order.id));if(contact.exists()){const phone=String(contact.data().partnerPhone||"");order.partnerPhone=phone;if(phone){const call=document.createElement("a");call.href="tel:"+phone;call.textContent="পার্টনারকে ফোন করুন: "+phone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}}}
+     }
+    }
    }catch(error){console.warn("Could not refresh order status for",order.id,error);}
   }));
   try{localStorage.setItem("sm2_orders",JSON.stringify(localOrders));}catch(error){}
@@ -1635,8 +1643,14 @@ try{
   });
   card.appendChild(timeline);
  }
- if(window.__shebaMatePartnerDetailsEnabled!==false&&data.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+data.partnerName;card.appendChild(partner);}
- if(window.__shebaMatePartnerCallEnabled!==false&&data.partnerPhone){const call=document.createElement("a");call.href="tel:"+data.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+data.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
+ if(currentStatus==="Accepted" && window.__shebaMatePartnerDetailsEnabled!==false){
+  const assignment=await window.shebaMateFirebase.getDoc(window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"partnerAssignments",reference));
+  if(assignment.exists()){
+   const partnerName=String(assignment.data().partnerName||"");
+   if(partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+partnerName;card.appendChild(partner);}
+   if(window.__shebaMatePartnerCallEnabled!==false){const contact=await window.shebaMateFirebase.getDoc(window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"partnerContacts",reference));if(contact.exists()){const phone=String(contact.data().partnerPhone||"");if(phone){const call=document.createElement("a");call.href="tel:"+phone;call.textContent="পার্টনারকে ফোন করুন: "+phone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}}}
+  }
+ }
  if(data.updatedAt?.toDate){
   const updated=document.createElement("p");updated.textContent="Last updated: "+data.updatedAt.toDate().toLocaleString();card.appendChild(updated);
  }
