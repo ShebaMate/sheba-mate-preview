@@ -577,6 +577,15 @@ try {
     }).catch(error=>console.error("Service coverage refresh failed",error));
   },error=>console.error("Service areas listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
+   onSnapshot(doc(db,"settings","tickerText"), (textDoc) => {
+     const tickerText=document.getElementById("tickerText");
+     if(!tickerText)return;
+     if(!textDoc.exists()){tickerText.textContent="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";tickerText.hidden=false;return;}
+     const data=textDoc.data();
+     const message=data.deleted===true?"":String(data.text||"");
+     tickerText.textContent=message;
+     tickerText.hidden=!message;
+   }, error => console.error("Ticker text setting listener failed",error));
 onSnapshot(doc(db,"settings","festivalDecorations"),snap=>{const d=snap.exists()?snap.data():{};
  festivalDecorationSettings={enabled:d.enabled!==false,lights:d.lights!==false,flowers:d.flowers!==false,speed:["slow","normal","fast"].includes(d.speed)?d.speed:"normal"};
  applyFestivalDecorations();
