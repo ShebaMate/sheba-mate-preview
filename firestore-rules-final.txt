@@ -137,7 +137,7 @@ service cloud.firestore {
 
     match /settings/{settingsId} {
       // Admins may read every settings document; customers may read only public app settings.
-      allow read: if isAdmin() || settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview', 'tickerGlow'];
+      allow read: if isAdmin() || settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview', 'tickerGlow', 'tickerText'];
       allow write: if isAdmin();
     }
 
