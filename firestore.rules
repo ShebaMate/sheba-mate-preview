@@ -107,7 +107,8 @@ service cloud.firestore {
     // Existing booking permissions retained.
     match /bookings/{bookingId} {
       allow create: if validBooking();
-      allow read, delete: if isAdmin();
+      allow get, delete: if isAdmin() || (request.auth != null && exists(/databases/$(database)/documents/partnerAssignments/$(bookingId)) && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email);
+      allow list: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt', 'partnerName', 'partnerPhone'])
         && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
@@ -123,27 +124,49 @@ service cloud.firestore {
       // Public tracking contains status only; partner identity and phone are stored separately.
       allow get: if !resource.data.keys().hasAny(['partnerName', 'partnerPhone']);
       allow list: if false;
-      allow create, update: if isAdmin() && validTracking()
-        && !request.resource.data.keys().hasAny(['partnerName', 'partnerPhone']);
+      allow create: if isAdmin() && validTracking() && !request.resource.data.keys().hasAny(['partnerName','partnerPhone']);
+      allow update: if (isAdmin() && validTracking() && !request.resource.data.keys().hasAny(['partnerName','partnerPhone']))
+        || (request.auth != null
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['Accepted','In Progress','Completed']
+          && request.resource.data.updatedAt is timestamp);
       allow delete: if isAdmin();
     }
 
     match /partnerAssignments/{bookingId} {
-      allow get: if get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
-        && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false;
-      allow list: if false;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['partnerName','updatedAt'])
-        && request.resource.data.partnerName is string
-        && request.resource.data.partnerName.size() > 0
-        && request.resource.data.partnerName.size() <= 80
+      allow get: if isAdmin()
+        || (request.auth != null && resource.data.partnerUid == request.auth.token.email)
+        || (get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+          && resource.data.accepted == true
+          && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false);
+      allow list: if request.auth != null && resource.data.partnerUid == request.auth.token.email;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','updatedAt'])
+        && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
+        && request.resource.data.partnerName.size() > 0 && request.resource.data.partnerName.size() <= 80
+        && request.resource.data.accepted == false && request.resource.data.rejected == false
         && request.resource.data.updatedAt is timestamp;
+      allow update: if (isAdmin()
+          && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','acceptedAt','updatedAt'])
+          && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
+          && request.resource.data.accepted is bool && request.resource.data.rejected is bool
+          && request.resource.data.updatedAt is timestamp)
+        || (request.auth != null && resource.data.partnerUid == request.auth.token.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted','rejected','acceptedAt','updatedAt'])
+          && request.resource.data.accepted is bool && request.resource.data.rejected is bool
+          && request.resource.data.accepted != request.resource.data.rejected
+          && request.resource.data.updatedAt is timestamp
+          && (!request.resource.data.keys().hasAny(['acceptedAt']) || request.resource.data.acceptedAt is timestamp));
       allow delete: if isAdmin();
     }
 
     match /partnerContacts/{bookingId} {
-      allow get: if get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
-        && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false;
+      allow get: if isAdmin()
+        || (request.auth != null && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
+          && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false);
       allow list: if false;
       allow create, update: if isAdmin()
         && request.resource.data.keys().hasOnly(['partnerPhone','updatedAt'])
