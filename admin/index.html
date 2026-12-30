@@ -154,6 +154,7 @@ small{color:#68758b}
 </section>
 <section id="bookings">
 <h3>Bookings & Orders</h3>
+<div class="item"><strong>Customer Booking Tracking</strong><p><small>Turn the customer-side My Orders tracking feature ON or OFF. Existing bookings and their statuses are not deleted.</small></p><button id="trackingMasterToggle" type="button">Booking Tracking: ON</button><p id="trackingMasterMessage" role="status">Loading tracking setting…</p></div>
 <div id="bookingRecords"><small>Loading customer bookings...</small></div>
 </section>
 <section id="locations">
@@ -365,6 +366,35 @@ const loginMessage = document.getElementById("loginMessage");
 const loginButton = document.getElementById("loginButton");
 
 let dashboardListenersStarted = false;
+let trackingEnabled = true;
+const trackingMasterToggle = document.getElementById("trackingMasterToggle");
+const trackingMasterMessage = document.getElementById("trackingMasterMessage");
+function renderTrackingMasterToggle(){
+ trackingMasterToggle.textContent = "Booking Tracking: " + (trackingEnabled ? "ON" : "OFF");
+ trackingMasterToggle.style.background = trackingEnabled ? "#16834a" : "#64748b";
+ trackingMasterToggle.style.color = "#fff";
+}
+async function loadTrackingMasterSetting(){
+ try{
+  const snap = await getDoc(doc(db,"settings","public"));
+  trackingEnabled = !snap.exists() || snap.data().trackingEnabled !== false;
+  renderTrackingMasterToggle();
+  trackingMasterMessage.textContent = trackingEnabled ? "Customers can view their booking status." : "Customer booking tracking is temporarily disabled.";
+ }catch(error){trackingMasterMessage.textContent = "Could not load tracking setting: " + (error.code || error.message);}
+}
+trackingMasterToggle.addEventListener("click",async()=>{
+ const next = !trackingEnabled;
+ trackingMasterToggle.disabled = true;
+ try{
+  await setDoc(doc(db,"settings","public"),{trackingEnabled:next,updatedAt:serverTimestamp()},{merge:true});
+  const verify = await getDoc(doc(db,"settings","public"));
+  if(!verify.exists() || (verify.data().trackingEnabled !== false) !== next) throw new Error("Save verification did not match.");
+  trackingEnabled = next;
+  renderTrackingMasterToggle();
+  trackingMasterMessage.textContent = trackingEnabled ? "Tracking is ON for customers." : "Tracking is OFF for customers. Existing booking data is preserved.";
+ }catch(error){trackingMasterMessage.textContent = "Save failed: " + (error.code || error.message || "unknown error");}
+ finally{trackingMasterToggle.disabled = false;}
+});
 let tickerGlowEnabled = true;
 const tickerGlowToggle = document.getElementById("tickerGlowToggle");
 const tickerGlowMessage = document.getElementById("tickerGlowMessage");
@@ -542,6 +572,7 @@ function showAdmin(user) {
   adminApp.hidden = !authorised;
   if (authorised) {
     startDashboardLiveCounts();
+    loadTrackingMasterSetting();
     smStart();
     startPreviewLocationSettings();
     loadTickerGlowSetting();
