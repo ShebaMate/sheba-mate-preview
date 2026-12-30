@@ -1002,8 +1002,9 @@ function loadAdminBookings() {
           });
           await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerName:name,updatedAt:serverTimestamp()});
           await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
-          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Accepted",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
-          assignPartner.textContent = "Partner Saved ✓";
+          // Assigning a partner must NOT imply that the partner accepted the job.
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:item.status||"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
+          assignPartner.textContent = "Partner Assigned ✓";
         } catch (error) {
           assignPartner.textContent = "Retry";
           serviceMessage.textContent = "Partner assignment failed: " + (error.code || error.message || "unknown error");
