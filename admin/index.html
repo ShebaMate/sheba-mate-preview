@@ -329,7 +329,7 @@ small{color:#68758b}
  <p id="pricingTypeMessage" role="status">Loading pricing types…</p>
 </div>
 <div class="item" id="upiPaymentSettings"><h4>Customer Payment Controls</h4><p><small>Cash Service and Online UPI Payment have separate ON/OFF switches. If both are OFF, booking is paused.</small></p><h5>Cash Service</h5><button id="cashServiceToggle" type="button">Loading Cash setting…</button><h5 style="margin-top:16px">Online UPI Payment</h5><label for="upiPayeeNameInput">Payee / Account Name</label><input id="upiPayeeNameInput" maxlength="80" placeholder="Sheba Mate"><label for="upiIdInput">Business UPI ID</label><input id="upiIdInput" maxlength="120" placeholder="businessname@upi — use a business ID" autocomplete="off"><label for="upiAdvanceAmountInput">UPI Booking Advance Amount (₹)</label><input id="upiAdvanceAmountInput" type="number" min="1" max="100000" step="1" value="49" inputmode="numeric"><button id="saveUpiSettingsButton" type="button">Save UPI Details</button><button id="upiPaymentToggle" type="button">Loading UPI setting…</button><p id="upiPaymentMessage" role="status">Loading payment settings…</p></div>
-<div class="item"><h4>Festival Running Text Glow</h4><p>Yellow background stays the same. Ruby/pink light appears around its edges. Turn it on for festivals and off for normal days.</p><button id="tickerGlowToggle" type="button">Loading setting…</button><p id="tickerGlowMessage" role="status">Reading current setting…</p></div>
+<div class="item"><h4>Festival Running Text Glow</h4><p>Yellow background stays the same. Ruby/pink light appears around its edges. Turn it on for festivals and off for normal days.</p><label for="tickerTextEditor" style="display:block;margin:10px 0 5px;font-weight:700">Running Text</label><textarea id="tickerTextEditor" maxlength="300" rows="3" placeholder="Write the message customers will see…" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;resize:vertical"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button id="saveTickerTextButton" type="button">Save Text</button><button id="deleteTickerTextButton" type="button" style="background:#b42318;color:#fff">Delete Text</button></div><p id="tickerTextMessage" role="status">Loading running text…</p><button id="tickerGlowToggle" type="button">Loading setting…</button><p id="tickerGlowMessage" role="status">Reading current setting…</p></div>
 </section>
 <p><small>Admin sign-in uses Firebase Authentication. Services, banners and customer bookings are read and managed through Firestore. Firestore security rules must allow public booking creation and authorised admin reads/updates.</small></p>
 </main>
@@ -368,6 +368,12 @@ let dashboardListenersStarted = false;
 let tickerGlowEnabled = true;
 const tickerGlowToggle = document.getElementById("tickerGlowToggle");
 const tickerGlowMessage = document.getElementById("tickerGlowMessage");
+const tickerTextEditor=document.getElementById("tickerTextEditor");
+const tickerTextMessage=document.getElementById("tickerTextMessage");
+const defaultTickerText="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";
+async function loadTickerTextSetting(){try{const snap=await getDoc(doc(db,"settings","tickerText"));tickerTextEditor.value=snap.exists()?String(snap.data().text||""):defaultTickerText;tickerTextMessage.textContent=snap.exists()?(tickerTextEditor.value?"Running text loaded.":"No running text is currently published."):"Default running text loaded. Edit and save to publish your own message.";}catch(error){tickerTextMessage.textContent="Could not load running text: "+(error.code||error.message);}}
+document.getElementById("saveTickerTextButton").addEventListener("click",async()=>{const text=tickerTextEditor.value.trim();if(!text){tickerTextMessage.textContent="Write a message first, or use Delete Text to remove it.";return;}const button=document.getElementById("saveTickerTextButton");button.disabled=true;try{await setDoc(doc(db,"settings","tickerText"),{text,deleted:false,updatedAt:serverTimestamp()},{merge:true});tickerTextMessage.textContent="Running text saved and published to the customer app.";}catch(error){tickerTextMessage.textContent="Save failed: "+(error.code||error.message);}finally{button.disabled=false;}});
+document.getElementById("deleteTickerTextButton").addEventListener("click",async()=>{const button=document.getElementById("deleteTickerTextButton");button.disabled=true;try{await setDoc(doc(db,"settings","tickerText"),{text:"",deleted:true,updatedAt:serverTimestamp()},{merge:true});tickerTextEditor.value="";tickerTextMessage.textContent="Running text deleted from the customer app.";}catch(error){tickerTextMessage.textContent="Delete failed: "+(error.code||error.message);}finally{button.disabled=false;}});
 async function loadTickerGlowSetting(){try{const snap=await getDoc(doc(db,"settings","tickerGlow"));tickerGlowEnabled=!snap.exists()||snap.data().enabled!==false;renderTickerGlowToggle();}catch(error){tickerGlowMessage.textContent="Could not load setting: "+(error.code||error.message);}}
 function renderTickerGlowToggle(){tickerGlowToggle.textContent=tickerGlowEnabled?"Glow Light: ON":"Glow Light: OFF";tickerGlowToggle.style.background=tickerGlowEnabled?"#c2185b":"#64748b";tickerGlowToggle.style.color="#fff";tickerGlowMessage.textContent=tickerGlowEnabled?"Ruby glow is enabled on the customer ticker.":"Ruby glow is disabled; plain yellow ticker remains."}
 
@@ -539,6 +545,7 @@ function showAdmin(user) {
     smStart();
     startPreviewLocationSettings();
     loadTickerGlowSetting();
+    loadTickerTextSetting();
       loadUpiPaymentSettings();
     loadAiControlSettings();
      loadPricingTypes();
