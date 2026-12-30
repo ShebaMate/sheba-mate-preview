@@ -161,6 +161,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e7;border-ra
 .bookingField:nth-of-type(6) .bookingFieldIcon{background:linear-gradient(145deg,#e8f4c9,#c9e69a);border-color:#a8ce67;box-shadow:0 4px 10px #85ab422e}
 .bookingField input,.bookingField select,.bookingField textarea{margin:5px 0 7px;border-radius:13px;border:1px solid #cbd9ee;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:inset 0 1px 2px #17274708}
 .bookingField textarea{min-height:76px;resize:vertical}
+.bookingQuantityControl{display:flex;align-items:center;gap:12px;margin:6px 0 4px;padding:10px 12px;border:1px solid #cbd9ee;border-radius:14px;background:linear-gradient(145deg,#fff,#f4f8ff);box-shadow:0 4px 12px #234d8712}.bookingQuantityControl button{width:42px;height:42px;border:0;border-radius:12px;background:linear-gradient(145deg,#0755c9,#0878ed);color:#fff;font-size:25px;font-weight:900;box-shadow:0 4px 10px #0755c933}.bookingQuantityControl button:disabled{opacity:.4}.bookingQuantityControl output{min-width:28px;text-align:center;font-size:20px;font-weight:900;color:#123b78}.bookingQuantityControl strong{margin-left:auto;color:#087a43;font-size:18px;font-weight:900}.bookingQuantityControl+small{color:#536782;font-weight:700}
 .bookingField input:focus,.bookingField select:focus,.bookingField textarea:focus{outline:2px solid #8bbcf4;border-color:#3986dc}
 
 button{cursor:pointer}
@@ -479,6 +480,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <div class="bookingField"><label class="bookingFieldHead" for="customer"><span class="bookingFieldIcon" aria-hidden="true">👤</span>Your Name</label><input id="customer" placeholder="Your Name" maxlength="80" required></div>
 <div class="bookingField"><label class="bookingFieldHead" for="phone"><span class="bookingFieldIcon" aria-hidden="true">📱</span>Mobile Number</label><input id="phone" type="tel" placeholder="Mobile Number" maxlength="20" required></div>
 <div class="bookingField"><label class="bookingFieldHead" for="serviceChoice"><span class="bookingFieldIcon" aria-hidden="true">🧰</span>Select Service</label><select id="serviceChoice" required><option value="">Select Service</option></select></div>
+<div class="bookingField" id="bookingQuantityField" hidden><label class="bookingFieldHead" for="bookingQuantityValue"><span class="bookingFieldIcon" aria-hidden="true">➕</span><span id="bookingQuantityLabel">Quantity</span></label><div class="bookingQuantityControl"><button type="button" id="bookingQuantityMinus" aria-label="Decrease quantity">−</button><output id="bookingQuantityValue" aria-live="polite">1</output><button type="button" id="bookingQuantityPlus" aria-label="Increase quantity">+</button><strong id="bookingQuantityTotal">₹0</strong></div><small id="bookingQuantityHint">Total updates automatically.</small></div>
 <div class="bookingField"><label class="bookingFieldHead" for="date"><span class="bookingFieldIcon" aria-hidden="true">🗓️</span>Select Date</label><div class="dateTimeWrap"><input id="date" type="date" required aria-label="Select Date"></div></div>
 <div class="bookingField"><label class="bookingFieldHead" for="time"><span class="bookingFieldIcon" aria-hidden="true">🕒</span>Select Time</label><div class="dateTimeWrap"><input id="time" type="time" required aria-label="Select Time"></div></div>
 <div class="bookingField"><label class="bookingFieldHead" for="address"><span class="bookingFieldIcon" aria-hidden="true">📍</span>Your Address</label><textarea id="address" placeholder="Your Address" maxlength="500" required></textarea></div>
@@ -1133,7 +1135,34 @@ function renderServices(){
        return '<option value="'+escapeHTML(value)+'">'+escapeHTML(value)+'</option>';
      }).join("");
  }).join("");
+ updateBookingQuantityControl();
 }
+let bookingQuantity=1;
+function getBookingSelection(){
+ const value=document.getElementById("serviceChoice")?.value?.trim()||"";
+ const service=services.find(item=>{const name=String(item.name||"").trim().replace(/\\s+/g," ");const selected=value.replace(/\\s+/g," ");return name&&(selected===name||selected.startsWith(name+" - "));});
+ const match=value.match(/₹\\s*([\\d,]+(?:\\.\\d{1,2})?)/);
+ const unitPrice=Number((match?.[1]||"").replace(/,/g,""))||Number(service?getServiceBasePrice(service):0);
+ return {service,unitPrice};
+}
+function updateBookingQuantityControl(){
+ const field=document.getElementById("bookingQuantityField");if(!field)return;
+ const {service,unitPrice}=getBookingSelection();
+ const enabled=!!(service&&(service.quantityControl===true||String(service.pricingType||"").toLowerCase().includes("per hour")));
+ field.hidden=!enabled;
+ if(!enabled){bookingQuantity=1;return;}
+ const max=Math.max(1,Math.min(99,Number(service.maxQuantity)||5));bookingQuantity=Math.max(1,Math.min(max,bookingQuantity));
+ const unit=String(service.pricingType||"").toLowerCase().includes("hour")?"hours":"units";
+ document.getElementById("bookingQuantityLabel").textContent=unit==="hours"?"Number of Hours":"Quantity";
+ document.getElementById("bookingQuantityValue").textContent=String(bookingQuantity);
+ document.getElementById("bookingQuantityTotal").textContent="₹"+(unitPrice*bookingQuantity).toLocaleString("en-IN");
+ document.getElementById("bookingQuantityHint").textContent="₹"+unitPrice.toLocaleString("en-IN")+" × "+bookingQuantity+" "+unit+" = ₹"+(unitPrice*bookingQuantity).toLocaleString("en-IN");
+ document.getElementById("bookingQuantityMinus").disabled=bookingQuantity<=1;
+ document.getElementById("bookingQuantityPlus").disabled=bookingQuantity>=max;
+}
+document.getElementById("serviceChoice").addEventListener("change",()=>{bookingQuantity=1;updateBookingQuantityControl();});
+document.getElementById("bookingQuantityMinus").addEventListener("click",()=>{bookingQuantity=Math.max(1,bookingQuantity-1);updateBookingQuantityControl();});
+document.getElementById("bookingQuantityPlus").addEventListener("click",()=>{const {service}=getBookingSelection();const max=Math.max(1,Math.min(99,Number(service?.maxQuantity)||5));bookingQuantity=Math.min(max,bookingQuantity+1);updateBookingQuantityControl();});
 let currentDetailServiceIndex=-1;
 let currentDetailOptionIndex=-1;
 let serviceDetailSlideTimer=null;
@@ -1404,7 +1433,7 @@ try{
   const paymentMethod=chosenPayment==="upi"?"upi":"cash_on_service";
   const transactionId=document.getElementById("upiTransactionId")?.value.trim().slice(0,80)||"";
   if(paymentMethod==="upi"&&transactionId.length<6){message.textContent="Please enter the UPI Transaction ID / UTR after payment.";return;}
-  const serviceTotal=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||selectedService?.price||0);const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+  const unitPrice=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||getServiceBasePrice(selectedService)||0);const quantityEnabled=!!(selectedService&&(selectedService.quantityControl===true||String(selectedService.pricingType||"").toLowerCase().includes("per hour")));const quantity=quantityEnabled?Math.max(1,Math.min(99,Number(bookingQuantity)||1)):1;const serviceTotal=unitPrice*quantity;const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",...(quantityEnabled?{quantity,unitPrice,pricingType:String(selectedService.pricingType||"Per Unit").slice(0,40)}:{}),advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
