@@ -520,7 +520,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <span onclick="goTo('logo')">🏠<br>Home</span>
 <span onclick="goTo('services')">▦<br>Services</span>
 <span onclick="goTo('booking')">📅<br>Bookings</span>
-<span onclick="goTo('myOrders')">📋<br>My Orders</span>
+<span id="myOrdersNav" onclick="goTo('myOrders')">📋<br>My Orders</span>
 <span onclick="openShebaMateLiveChat()">💬<br>Live Chat</span>
 </div>
 
@@ -562,6 +562,11 @@ try {
   onSnapshot(doc(db,"settings","public"),aiSnap=>{
     const d=aiSnap.exists()?aiSnap.data():{};
     const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
+     const trackingEnabled=d.trackingEnabled!==false;
+     const trackingNav=document.getElementById("myOrdersNav");
+     const trackingSection=document.getElementById("myOrders");
+     if(trackingNav)trackingNav.hidden=!trackingEnabled;
+     if(trackingSection&&!trackingEnabled){trackingSection.hidden=true;const trackingList=document.getElementById("myOrdersList");if(trackingList)trackingList.textContent="Booking tracking is temporarily disabled.";}
     window.__shebaMateAIConfig=config;
     window.dispatchEvent(new CustomEvent("shebaMateAISettingsLoaded",{detail:config}));
   },error=>console.warn("AI settings listener:",error?.code||error?.message));
