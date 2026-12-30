@@ -107,7 +107,11 @@ service cloud.firestore {
     // Existing booking permissions retained.
     match /bookings/{bookingId} {
       allow create: if validBooking();
-      allow get, delete: if isAdmin() || (request.auth != null && exists(/databases/$(database)/documents/partnerAssignments/$(bookingId)) && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email);
+      allow get: if isAdmin() || (request.auth != null
+        && exists(/databases/$(database)/documents/partnerAssignments/$(bookingId))
+        && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email
+        && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true);
+      allow delete: if isAdmin();
       allow list: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt', 'partnerName', 'partnerPhone'])
