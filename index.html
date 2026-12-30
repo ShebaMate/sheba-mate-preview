@@ -1140,8 +1140,8 @@ function renderServices(){
 let bookingQuantity=1;
 function getBookingSelection(){
  const value=document.getElementById("serviceChoice")?.value?.trim()||"";
- const service=services.find(item=>{const name=String(item.name||"").trim().replace(/\\s+/g," ");const selected=value.replace(/\\s+/g," ");return name&&(selected===name||selected.startsWith(name+" - "));});
- const match=value.match(/₹\\s*([\\d,]+(?:\\.\\d{1,2})?)/);
+ const service=services.find(item=>{const name=String(item.name||"").trim().replace(/\s+/g," ");const selected=value.replace(/\s+/g," ");return name&&(selected===name||selected.startsWith(name+" - "));});
+ const match=value.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/);
  const unitPrice=Number((match?.[1]||"").replace(/,/g,""))||Number(service?getServiceBasePrice(service):0);
  return {service,unitPrice};
 }
