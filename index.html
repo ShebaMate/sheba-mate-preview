@@ -563,6 +563,7 @@ try {
     const d=aiSnap.exists()?aiSnap.data():{};
     const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
      const trackingEnabled=d.trackingEnabled!==false;
+     window.__shebaMateTrackingEnabled=trackingEnabled;
      const trackingNav=document.getElementById("myOrdersNav");
      const trackingSection=document.getElementById("myOrders");
      if(trackingNav)trackingNav.hidden=!trackingEnabled;
@@ -1383,7 +1384,7 @@ renderAds();
 renderCategoryBanner();
 document.getElementById("tickerText").textContent=ticker;
 // Native date/time controls provide their own hints; no overlapping custom labels.
-function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function goTo(id){if(id==="myOrders"&&window.__shebaMateTrackingEnabled===false){alert("Booking tracking is temporarily disabled.");return;}const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 // Remember customer contact details on this device so repeat bookings are quicker.
 const customerProfileKey="sm2_customer_profile";
 function loadCustomerProfile(){
@@ -1596,6 +1597,7 @@ async function renderSavedBookingIds(){
  }
 }
 async function showMyOrders(){
+if(window.__shebaMateTrackingEnabled===false){const blockedList=document.getElementById("myOrdersList");if(blockedList)blockedList.textContent="Booking tracking is temporarily disabled.";return;}
 const reference=document.getElementById("ordersReference").value.trim();
 const list=document.getElementById("myOrdersList");
 list.innerHTML="";
