@@ -155,7 +155,7 @@ small{color:#68758b}
 <section id="bookings">
 <h3>Bookings & Orders</h3>
 <div class="item"><strong>Customer Booking Tracking</strong><p><small>Turn the customer-side My Orders tracking feature ON or OFF. Existing bookings and their statuses are not deleted.</small></p><button id="trackingMasterToggle" type="button">Booking Tracking: ON</button><p id="trackingMasterMessage" role="status">Loading tracking setting…</p></div>
-<div class="item"><strong>Partner Details Controls</strong><p><small>Admin controls whether customers can see assigned partner details and call the partner. Partner assignment remains per booking.</small></p><button id="partnerDetailsToggle" type="button">Partner Details: ON</button><button id="partnerCallToggle" type="button">Partner Call: ON</button><p id="partnerControlsMessage" role="status">Loading partner controls…</p></div>
+<div class="item"><strong>Partner Details Controls</strong><p><small>Admin controls whether customers can see assigned partner details and call the partner. Partner assignment remains per booking.</small></p><button id="partnerDetailsToggle" type="button">Partner Details: ON</button><button id="partnerCallToggle" type="button">Partner Call: ON</button><p><small>Partner must sign in with this email in the Partner App and accept the job before customers can see contact details.</small></p><p id="partnerControlsMessage" role="status">Loading partner controls…</p></div>
 <div id="bookingRecords"><small>Loading customer bookings...</small></div>
 </section>
 <section id="locations">
@@ -986,31 +986,33 @@ function loadAdminBookings() {
       partnerPhone.type = "tel"; partnerPhone.maxLength = 20; partnerPhone.placeholder = "Partner phone";
       partnerPhone.value = String(item.partnerPhone || "");
       partnerPhone.setAttribute("aria-label", "Partner phone");
+      const partnerEmail = document.createElement("input");
+      partnerEmail.type = "email"; partnerEmail.maxLength = 160; partnerEmail.placeholder = "Partner login email";
+      partnerEmail.value = String(item.partnerEmail || "");
+      partnerEmail.setAttribute("aria-label", "Partner login email");
       const assignPartner = document.createElement("button");
       assignPartner.type = "button"; assignPartner.textContent = "Save Partner";
       assignPartner.addEventListener("click", async () => {
         const name = partnerName.value.trim().slice(0,80);
         const phone = partnerPhone.value.trim().slice(0,20);
-        if (!name || phone.replace(/\\D/g,"").length < 7) {
-          serviceMessage.textContent = "Enter partner name and a valid phone number.";
+        const email = partnerEmail.value.trim().toLowerCase().slice(0,160);
+        if (!name || phone.replace(/\\D/g,"").length < 7 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+          serviceMessage.textContent = "Enter partner name, valid phone and partner login email.";
           return;
         }
         assignPartner.disabled = true; assignPartner.textContent = "Saving...";
         try {
-          await updateDoc(doc(db, "bookings", bookingDoc.id), {
-            partnerName: name, partnerPhone: phone, status: "Accepted", updatedAt: serverTimestamp()
-          });
-          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerName:name,updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,updatedAt:serverTimestamp()});
           await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
-          // Assigning a partner must NOT imply that the partner accepted the job.
-          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:item.status||"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
+          // Assignment is not acceptance: customer tracking remains Pending until partner accepts.
+          await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
           assignPartner.textContent = "Partner Assigned ✓";
         } catch (error) {
           assignPartner.textContent = "Retry";
           serviceMessage.textContent = "Partner assignment failed: " + (error.code || error.message || "unknown error");
         } finally { assignPartner.disabled = false; }
       });
-      partnerBox.append(partnerName, partnerPhone);
+      partnerBox.append(partnerName, partnerPhone, partnerEmail);
       row.appendChild(partnerBox);
       row.appendChild(assignPartner);
       const status = document.createElement("select");
