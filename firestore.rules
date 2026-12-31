@@ -147,7 +147,7 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false);
       allow list: if request.auth != null && resource.data.partnerUid == request.auth.token.email;
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','service','date','time','serviceAreaName','itemCount','totalPrice','updatedAt'])
+        && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','service','date','time','serviceAreaName','itemCount','totalPrice','partnerEarning','payoutStatus','updatedAt'])
         && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
         && request.resource.data.partnerName.size() > 0 && request.resource.data.partnerName.size() <= 80
         && request.resource.data.accepted == false && request.resource.data.rejected == false
@@ -156,9 +156,11 @@ service cloud.firestore {
         && request.resource.data.time is string && request.resource.data.time.size() <= 40
         && request.resource.data.serviceAreaName is string && request.resource.data.serviceAreaName.size() <= 120
         && request.resource.data.itemCount is number && request.resource.data.totalPrice is number
+        && request.resource.data.partnerEarning is number && request.resource.data.partnerEarning >= 0
+        && request.resource.data.payoutStatus in ['pending','paid']
         && request.resource.data.updatedAt is timestamp;
       allow update: if (isAdmin()
-          && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','acceptedAt','service','date','time','serviceAreaName','itemCount','totalPrice','updatedAt'])
+          && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','acceptedAt','service','date','time','serviceAreaName','itemCount','totalPrice','partnerEarning','payoutStatus','updatedAt'])
           && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
           && request.resource.data.accepted is bool && request.resource.data.rejected is bool
           && request.resource.data.service is string && request.resource.data.service.size() <= 160
@@ -166,6 +168,8 @@ service cloud.firestore {
           && request.resource.data.time is string && request.resource.data.time.size() <= 40
           && request.resource.data.serviceAreaName is string && request.resource.data.serviceAreaName.size() <= 120
           && request.resource.data.itemCount is number && request.resource.data.totalPrice is number
+          && request.resource.data.partnerEarning is number && request.resource.data.partnerEarning >= 0
+          && request.resource.data.payoutStatus in ['pending','paid']
           && request.resource.data.updatedAt is timestamp)
         || (request.auth != null && resource.data.partnerUid == request.auth.token.email
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted','rejected','acceptedAt','updatedAt'])
