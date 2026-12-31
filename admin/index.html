@@ -997,6 +997,9 @@ function loadAdminBookings() {
       const payoutStatus = document.createElement("select");
       [["pending","Payout Pending"],["paid","Payout Paid"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;payoutStatus.appendChild(option);});
       payoutStatus.value = item.payoutStatus==="paid"?"paid":"pending";
+      const payoutMode = document.createElement("select");
+      [["in_hand","In Hand / হাতে নগদ"],["online","Online / অনলাইন"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;payoutMode.appendChild(option);});
+      payoutMode.value = item.payoutMode==="online"?"online":"in_hand";
       const assignPartner = document.createElement("button");
       assignPartner.type = "button"; assignPartner.textContent = "Save Partner";
       assignPartner.addEventListener("click", async () => {
@@ -1011,7 +1014,7 @@ function loadAdminBookings() {
         }
         assignPartner.disabled = true; assignPartner.textContent = "Saving...";
         try {
-          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,service:String(item.service||"").slice(0,160),date:String(item.date||"").slice(0,40),time:String(item.time||"").slice(0,40),serviceAreaName:String(item.serviceAreaName||"").slice(0,120),itemCount:Number(item.itemCount||item.quantity||1),totalPrice:Number(item.totalPrice||item.price||0),partnerEarning:earning,payoutStatus:payoutStatus.value,updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,service:String(item.service||"").slice(0,160),date:String(item.date||"").slice(0,40),time:String(item.time||"").slice(0,40),serviceAreaName:String(item.serviceAreaName||"").slice(0,120),itemCount:Number(item.itemCount||item.quantity||1),totalPrice:Number(item.totalPrice||item.price||0),partnerEarning:earning,payoutStatus:payoutStatus.value,payoutMode:payoutMode.value,updatedAt:serverTimestamp()});
           await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
           // Assignment is not acceptance: customer tracking remains Pending until partner accepts.
           await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
@@ -1021,7 +1024,7 @@ function loadAdminBookings() {
           serviceMessage.textContent = "Partner assignment failed: " + (error.code || error.message || "unknown error");
         } finally { assignPartner.disabled = false; }
       });
-      partnerBox.append(partnerName, partnerPhone, partnerEmail, partnerEarning, payoutStatus);
+      partnerBox.append(partnerName, partnerPhone, partnerEmail, partnerEarning, payoutMode, payoutStatus);
       row.appendChild(partnerBox);
       row.appendChild(assignPartner);
       const status = document.createElement("select");
