@@ -2,7 +2,7 @@ name: Verify ShebaMate Preview
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/per-service-offers]
     paths:
       - "index.html"
       - "admin/index.html"
@@ -30,6 +30,8 @@ jobs:
       - name: Build web assets
         run: npm run build:web
       - name: Check inline JavaScript
-        run: node scripts/check-inline-scripts.mjs index.html admin/index.html
+        run: node scripts/check-inline-scripts.mjs index.html admin/index.html partner/index.html
+      - name: Check per-service offer integration
+        run: node scripts/check-service-offers.mjs
       - name: Confirm welcome video is packaged
         run: test -s www/VID_20261216012132.mp4

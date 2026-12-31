@@ -3,9 +3,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
+    function isSuperAdmin() {
       return request.auth != null
         && request.auth.uid == 'RBoq3WhdjaUkkOiXu5AaRhHLIU33';
+    }
+
+    // Keep the current single-owner admin behavior until scoped admin roles are securely introduced.
+    function isAdmin() {
+      return isSuperAdmin();
     }
 
     function validBooking() {
@@ -19,7 +24,8 @@ service cloud.firestore {
         'createdAt', 'serviceArea',
         'serviceAreaId', 'serviceAreaName',
         'serviceId', 'items', 'totalPrice', 'itemCount', 'price',
-        'paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'
+        'paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId',
+        'quantity', 'unitPrice', 'pricingType', 'completionCode'
       ])
       && request.resource.data['name'] is string
       && request.resource.data['name'].size() >= 2
@@ -39,6 +45,7 @@ service cloud.firestore {
       && request.resource.data['extra'].size() <= 1000
       && request.resource.data['status'] == 'Pending'
       && request.resource.data['createdAt'] is timestamp
+      && (!request.resource.data.keys().hasAny(['completionCode']) || (request.resource.data['completionCode'] is string && request.resource.data['completionCode'].matches('^[0-9]{4}$')))
       && (!request.resource.data.keys().hasAny(['serviceArea']) || request.resource.data['serviceArea'] is string)
       && (!request.resource.data.keys().hasAny(['serviceAreaId']) || (request.resource.data['serviceAreaId'] is string && request.resource.data['serviceAreaId'].size() <= 200))
       && (!request.resource.data.keys().hasAny(['serviceAreaName']) || (request.resource.data['serviceAreaName'] is string && request.resource.data['serviceAreaName'].size() <= 120))
@@ -47,6 +54,16 @@ service cloud.firestore {
       && (!request.resource.data.keys().hasAny(['totalPrice']) || ((request.resource.data['totalPrice'] is int || request.resource.data['totalPrice'] is float) && request.resource.data['totalPrice'] >= 0))
       && (!request.resource.data.keys().hasAny(['itemCount']) || (request.resource.data['itemCount'] is int && request.resource.data['itemCount'] > 0))
       && (!request.resource.data.keys().hasAny(['price']) || ((request.resource.data['price'] is int || request.resource.data['price'] is float) && request.resource.data['price'] >= 0))
+      // Quantity fields are optional for older bookings; when present, require a complete valid quantity record.
+      && (!request.resource.data.keys().hasAny(['quantity', 'unitPrice', 'pricingType'])
+        || (request.resource.data.keys().hasAll(['quantity', 'unitPrice', 'pricingType'])
+          && request.resource.data['quantity'] is int
+          && request.resource.data['quantity'] >= 1
+          && request.resource.data['quantity'] <= 99
+          && (request.resource.data['unitPrice'] is int || request.resource.data['unitPrice'] is float)
+          && request.resource.data['unitPrice'] >= 0
+          && request.resource.data['pricingType'] is string
+          && request.resource.data['pricingType'].size() <= 40))
       // Payment fields are optional for older app versions; when present, require a complete valid payment record.
       && (!request.resource.data.keys().hasAny(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue', 'transactionId'])
         || (request.resource.data.keys().hasAll(['paymentMethod', 'paymentStatus', 'advanceAmount', 'balanceDue'])
@@ -70,7 +87,7 @@ service cloud.firestore {
     function validTracking() {
       return request.resource.data.keys().hasAll(['status', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'partnerName', 'partnerPhone'])
-        && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
+        && request.resource.data['status'] in ['Pending', 'Accepted', 'On the way', 'Arrived', 'In Progress', 'Completed', 'Cancelled']
         && request.resource.data['updatedAt'] is timestamp
         && (!request.resource.data.keys().hasAny(['paymentStatus']) || request.resource.data['paymentStatus'] == 'paid_verified')
         && (!request.resource.data.keys().hasAny(['partnerName']) || (request.resource.data['partnerName'] is string && request.resource.data['partnerName'].size() <= 80))
@@ -96,10 +113,15 @@ service cloud.firestore {
     // Existing booking permissions retained.
     match /bookings/{bookingId} {
       allow create: if validBooking();
-      allow read, delete: if isAdmin();
+      allow get: if isAdmin() || (request.auth != null
+        && exists(/databases/$(database)/documents/partnerAssignments/$(bookingId))
+        && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email
+        && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true);
+      allow delete: if isAdmin();
+      allow list: if isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'paymentStatus', 'paymentVerifiedAt', 'partnerName', 'partnerPhone'])
-        && request.resource.data['status'] in ['Pending', 'Accepted', 'In Progress', 'Completed', 'Cancelled']
+        && request.resource.data['status'] in ['Pending', 'Accepted', 'On the way', 'Arrived', 'In Progress', 'Completed', 'Cancelled']
         && request.resource.data['updatedAt'] is timestamp
         && (!request.resource.data.keys().hasAny(['partnerName']) || (request.resource.data['partnerName'] is string && request.resource.data['partnerName'].size() <= 80))
         && (!request.resource.data.keys().hasAny(['partnerPhone']) || (request.resource.data['partnerPhone'] is string && request.resource.data['partnerPhone'].size() <= 20))
@@ -109,9 +131,91 @@ service cloud.firestore {
     }
 
     match /orderTracking/{bookingId} {
-      allow get: if true;
+      // Public tracking contains status only; partner identity and phone are stored separately.
+      allow get: if !resource.data.keys().hasAny(['partnerName', 'partnerPhone']);
       allow list: if false;
-      allow create, update: if isAdmin() && validTracking();
+      allow create: if isAdmin() && validTracking() && !request.resource.data.keys().hasAny(['partnerName','partnerPhone']);
+      allow update: if (isAdmin() && validTracking() && !request.resource.data.keys().hasAny(['partnerName','partnerPhone']))
+        || (request.auth != null
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.partnerUid == request.auth.token.email
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['Accepted','On the way','Arrived','In Progress','Completed']
+          && request.resource.data.updatedAt is timestamp);
+      allow delete: if isAdmin();
+    }
+
+    match /partnerPresence/{partnerEmail} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.token.email == partnerEmail);
+      allow list: if isAdmin();
+      allow create, update: if request.auth != null
+        && request.auth.token.email == partnerEmail
+        && request.resource.data.keys().hasOnly(['online','partnerEmail','updatedAt'])
+        && request.resource.data.online is bool
+        && request.resource.data.partnerEmail == partnerEmail
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isAdmin();
+    }
+
+    match /partnerAssignments/{bookingId} {
+      allow get: if isAdmin()
+        || (request.auth != null && resource.data.partnerUid == request.auth.token.email)
+        || (request.auth != null
+          && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+          && resource.data.accepted == true
+          && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false);
+      allow list: if request.auth != null && resource.data.partnerUid == request.auth.token.email;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','service','date','time','serviceAreaName','itemCount','totalPrice','partnerEarning','payoutStatus','payoutMode','updatedAt'])
+        && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
+        && request.resource.data.partnerName.size() > 0 && request.resource.data.partnerName.size() <= 80
+        && request.resource.data.accepted == false && request.resource.data.rejected == false
+        && request.resource.data.service is string && request.resource.data.service.size() <= 160
+        && request.resource.data.date is string && request.resource.data.date.size() <= 40
+        && request.resource.data.time is string && request.resource.data.time.size() <= 40
+        && request.resource.data.serviceAreaName is string && request.resource.data.serviceAreaName.size() <= 120
+        && request.resource.data.itemCount is number && request.resource.data.totalPrice is number
+        && request.resource.data.partnerEarning is number && request.resource.data.partnerEarning >= 0
+        && request.resource.data.payoutStatus in ['pending','paid']
+        && request.resource.data.payoutMode in ['in_hand','online']
+        && request.resource.data.updatedAt is timestamp;
+      allow update: if (isAdmin()
+          && request.resource.data.keys().hasOnly(['partnerUid','partnerName','accepted','rejected','acceptedAt','service','date','time','serviceAreaName','itemCount','totalPrice','partnerEarning','payoutStatus','payoutMode','updatedAt'])
+          && request.resource.data.partnerUid is string && request.resource.data.partnerName is string
+          && request.resource.data.accepted is bool && request.resource.data.rejected is bool
+          && request.resource.data.service is string && request.resource.data.service.size() <= 160
+          && request.resource.data.date is string && request.resource.data.date.size() <= 40
+          && request.resource.data.time is string && request.resource.data.time.size() <= 40
+          && request.resource.data.serviceAreaName is string && request.resource.data.serviceAreaName.size() <= 120
+          && request.resource.data.itemCount is number && request.resource.data.totalPrice is number
+          && request.resource.data.partnerEarning is number && request.resource.data.partnerEarning >= 0
+          && request.resource.data.payoutStatus in ['pending','paid']
+        && request.resource.data.payoutMode in ['in_hand','online']
+          && request.resource.data.updatedAt is timestamp)
+        || (request.auth != null && resource.data.partnerUid == request.auth.token.email
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['accepted','rejected','acceptedAt','updatedAt'])
+          && resource.data.accepted == false && resource.data.rejected == false
+          && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Pending'
+          && request.resource.data.accepted is bool && request.resource.data.rejected is bool
+          && request.resource.data.accepted != request.resource.data.rejected
+          && request.resource.data.updatedAt is timestamp
+          && (!request.resource.data.keys().hasAny(['acceptedAt']) || request.resource.data.acceptedAt is timestamp));
+      allow delete: if isAdmin();
+    }
+
+    match /partnerContacts/{bookingId} {
+      allow get: if isAdmin()
+        || (request.auth != null
+          && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+          && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
+          && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false);
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['partnerPhone','updatedAt'])
+        && request.resource.data.partnerPhone is string
+        && request.resource.data.partnerPhone.size() >= 7
+        && request.resource.data.partnerPhone.size() <= 20
+        && request.resource.data.updatedAt is timestamp;
       allow delete: if isAdmin();
     }
 
@@ -136,9 +240,29 @@ service cloud.firestore {
     }
 
     match /settings/{settingsId} {
-      // Admins may read every settings document; customers may read only public app settings.
-      allow read: if isAdmin() || settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview', 'tickerGlow'];
-      allow write: if isAdmin();
+      // Customers may read only app settings required by the current Preview experience.
+      allow read: if isAdmin() || settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview', 'tickerGlow', 'tickerText'];
+      // Payment configuration is explicitly reserved for the Super Admin, even after scoped admin roles are added.
+      allow write: if settingsId == 'upiPaymentPreview' ? isSuperAdmin() : isAdmin();
+    }
+
+    // Append-only record of central payment-setting changes. Never store UPI IDs or gateway secrets here.
+    match /paymentAuditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasAll(['actorUid', 'action', 'cashEnabled', 'upiEnabled', 'advanceAmount', 'payeeName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['actorUid', 'action', 'cashEnabled', 'upiEnabled', 'advanceAmount', 'payeeName', 'updatedAt'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action == 'payment_settings_updated'
+        && request.resource.data.cashEnabled is bool
+        && request.resource.data.upiEnabled is bool
+        && request.resource.data.advanceAmount is number
+        && request.resource.data.advanceAmount >= 1
+        && request.resource.data.advanceAmount <= 100000
+        && request.resource.data.payeeName is string
+        && request.resource.data.payeeName.size() <= 80
+        && request.resource.data.updatedAt is timestamp;
+      allow update, delete: if false;
     }
 
     match /categories/{categoryId} {
@@ -166,13 +290,15 @@ service cloud.firestore {
         && !isAdmin()
         && chatId == request.auth.uid
         && request.resource.data.keys().hasAll(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
-        && request.resource.data.keys().hasOnly(['customerUid','createdAt','updatedAt','lastMessage','lastSender','status'])
+        && request.resource.data.keys().hasOnly(['customerUid','participantRole','createdAt','updatedAt','lastMessage','lastSender','status'])
         && request.resource.data.customerUid == request.auth.uid
+        && (!request.resource.data.keys().hasAny(['participantRole']) || request.resource.data.participantRole in ['customer','partner'])
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.lastMessage is string
         && request.resource.data.lastMessage.size() <= 2000
-        && request.resource.data.lastSender == 'customer'
+        && ((request.resource.data.participantRole == 'partner' && request.resource.data.lastSender == 'partner')
+          || (( !request.resource.data.keys().hasAny(['participantRole']) || request.resource.data.participantRole == 'customer') && request.resource.data.lastSender == 'customer'))
         && request.resource.data.status == 'open';
 
       allow get: if isAdmin() || (request.auth != null && chatId == request.auth.uid);
@@ -193,6 +319,16 @@ service cloud.firestore {
           && request.resource.data.lastMessage is string
           && request.resource.data.lastMessage.size() <= 2000
           && request.resource.data.lastSender == 'customer'
+          && request.resource.data.updatedAt is timestamp)
+        || (request.auth != null
+          && !isAdmin()
+          && chatId == request.auth.uid
+          && resource.data.customerUid == request.auth.uid
+          && resource.data.participantRole == 'partner'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastMessage','lastSender','updatedAt'])
+          && request.resource.data.lastMessage is string
+          && request.resource.data.lastMessage.size() <= 2000
+          && request.resource.data.lastSender == 'partner'
           && request.resource.data.updatedAt is timestamp);
 
       allow delete: if isAdmin();
@@ -207,7 +343,9 @@ service cloud.firestore {
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt is timestamp
           && ((isAdmin() && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'admin')
-            || (!isAdmin() && chatId == request.auth.uid && request.resource.data.senderUid == request.auth.uid && request.resource.data.senderRole == 'customer'));
+            || (!isAdmin() && chatId == request.auth.uid && request.resource.data.senderUid == request.auth.uid
+              && ((request.resource.data.senderRole == 'customer' && (!get(/databases/$(database)/documents/supportChats/$(chatId)).data.keys().hasAny(['participantRole']) || get(/databases/$(database)/documents/supportChats/$(chatId)).data.participantRole == 'customer'))
+                || (request.resource.data.senderRole == 'partner' && get(/databases/$(database)/documents/supportChats/$(chatId)).data.participantRole == 'partner'))));
         allow update, delete: if false;
       }
     }

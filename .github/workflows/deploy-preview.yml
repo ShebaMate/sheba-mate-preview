@@ -3,14 +3,9 @@ name: Deploy ShebaMate Preview Website
 on:
   push:
     branches:
-      - main
+      - feature/per-service-offers
     paths:
-      - "index.html"
-      - "admin/**"
-      - "assets/**"
-      - "images/**"
-      - "styles/**"
-      - "scripts/**"
+      - "**"
       - ".github/workflows/deploy-preview.yml"
   workflow_dispatch:
 

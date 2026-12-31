@@ -161,6 +161,7 @@ input,textarea,select{width:100%;padding:12px;border:1px solid #cbd6e7;border-ra
 .bookingField:nth-of-type(6) .bookingFieldIcon{background:linear-gradient(145deg,#e8f4c9,#c9e69a);border-color:#a8ce67;box-shadow:0 4px 10px #85ab422e}
 .bookingField input,.bookingField select,.bookingField textarea{margin:5px 0 7px;border-radius:13px;border:1px solid #cbd9ee;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:inset 0 1px 2px #17274708}
 .bookingField textarea{min-height:76px;resize:vertical}
+.bookingQuantityControl{display:flex;align-items:center;gap:12px;margin:6px 0 4px;padding:10px 12px;border:1px solid #cbd9ee;border-radius:14px;background:linear-gradient(145deg,#fff,#f4f8ff);box-shadow:0 4px 12px #234d8712}.bookingQuantityControl button{width:42px;height:42px;border:0;border-radius:12px;background:linear-gradient(145deg,#0755c9,#0878ed);color:#fff;font-size:25px;font-weight:900;box-shadow:0 4px 10px #0755c933}.bookingQuantityControl button:disabled{opacity:.4}.bookingQuantityControl output{min-width:28px;text-align:center;font-size:20px;font-weight:900;color:#123b78}.bookingQuantityControl strong{margin-left:auto;color:#087a43;font-size:18px;font-weight:900}.bookingQuantityControl+small{color:#536782;font-weight:700}
 .bookingField input:focus,.bookingField select:focus,.bookingField textarea:focus{outline:2px solid #8bbcf4;border-color:#3986dc}
 
 button{cursor:pointer}
@@ -171,6 +172,7 @@ button{cursor:pointer}
 .orderCard{border:1px solid #d6dfed;border-radius:12px;padding:12px;margin:10px 0}
 .orderSummaryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.orderSummaryGrid.orderStatusSummary{grid-template-columns:repeat(3,minmax(0,1fr))}.orderSummaryItem{background:#f3f6ff;border:1px solid #dce5f3;border-radius:12px;padding:10px 7px;text-align:center}.orderSummaryItem strong{display:block;font-size:21px;color:#0745a9}.orderSummaryItem span{display:block;font-size:10px;color:#52627c;font-weight:700;margin-top:4px}.orderStatusBadge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0a0;color:#594500;font-size:12px;font-weight:800;margin:5px 0}.orderStatusBadge.accepted{background:#e5f0ff;color:#0755a8}.orderStatusBadge.in-progress{background:#f0e8ff;color:#6534a5}.orderStatusBadge.completed{background:#e4f8eb;color:#147343}.orderStatusBadge.cancelled{background:#ffe8e8;color:#a42b2b}
 .status{display:inline-block;background:#fff0a0;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold;margin-top:7px}
+ .trackingTimeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:16px 0 12px}.trackingStep{position:relative;text-align:center;min-width:0;color:#8b98aa;font-size:10px;font-weight:800}.trackingStep:before{content:"";display:block;width:22px;height:22px;margin:0 auto 7px;border:2px solid #cbd5e1;border-radius:50%;background:#fff;box-sizing:border-box}.trackingStep.done{color:#147343}.trackingStep.done:before{border-color:#159653;background:#159653;box-shadow:inset 0 0 0 5px #fff}.trackingStep.current{color:#0755c9}.trackingStep.current:before{border:6px solid #0755c9;background:#fff;box-shadow:0 0 0 3px #0755c922}.trackingStep span{display:block;line-height:1.25;overflow-wrap:anywhere}.trackingCancelled{margin:12px 0;padding:11px;border-radius:10px;background:#fff0f0;border:1px solid #ffcaca;color:#a42b2b;font-weight:800;font-size:13px}
 .note{font-size:12px;color:#68778e;line-height:1.45}
 .bookingSuccessBox{margin:14px 0;padding:14px;border:1px solid #a8dfbf;border-left:5px solid #159653;border-radius:12px;background:#effbf3;color:#174d31}.bookingSuccessTitle{margin:0 0 10px;color:#087a43;font-size:17px;font-weight:800;line-height:1.4}.bookingSuccessId{display:block;margin:8px 0 12px;padding:11px 12px;border-radius:9px;background:#eaf2ff;border:1px solid #b9d2ff;color:#064bb5;font-size:18px;font-weight:900;letter-spacing:.4px;overflow-wrap:anywhere;user-select:all}
 /* ShebaMate welcome screen — separate from the existing homepage */
@@ -420,10 +422,12 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 .paymentChoicePremium:has(input:checked) .paymentChoiceCheck{display:flex}
 @media(prefers-reduced-motion:reduce){.paymentChoicePremium{transition:none}}
 
+.serviceOfferPrice{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}.serviceOfferPrice strong{color:#c2410c;font-size:18px;font-weight:900}.serviceOfferOriginal{color:#8993a5;text-decoration:line-through;font-size:13px;font-weight:600}.serviceOfferBadge{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:linear-gradient(135deg,#fff0c2,#ffd98a);color:#8a4b08;font-size:10px;font-weight:900;letter-spacing:.3px}.serviceDetailOffer{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:6px}.serviceSelectedOffer{display:block;color:#c2410c;font-size:11px;font-weight:800;margin-top:2px}
 </style>
 <!-- ShebaMate AI Voice redeploy marker 2026-12-22 -->
 </head>
 <body>
+<div id="customerAppDisabledNotice" hidden style="position:fixed;inset:0;z-index:999999;background:linear-gradient(145deg,#102b61,#0879e8);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:Arial,sans-serif"><div style="max-width:420px"><div style="font-size:54px">🛠️</div><h1>Sheba Mate সাময়িকভাবে বন্ধ</h1><p>আমরা খুব শীঘ্রই আবার ফিরে আসছি। অনুগ্রহ করে কিছুক্ষণ পরে চেষ্টা করুন।</p></div></div>
 
 <div id="welcomeScreen" role="dialog" aria-modal="true" aria-label="Sheba Mate welcome">
   <div class="welcomeGlow" aria-hidden="true"></div><div class="welcomeGlow two" aria-hidden="true"></div>
@@ -478,6 +482,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <div class="bookingField"><label class="bookingFieldHead" for="customer"><span class="bookingFieldIcon" aria-hidden="true">👤</span>Your Name</label><input id="customer" placeholder="Your Name" maxlength="80" required></div>
 <div class="bookingField"><label class="bookingFieldHead" for="phone"><span class="bookingFieldIcon" aria-hidden="true">📱</span>Mobile Number</label><input id="phone" type="tel" placeholder="Mobile Number" maxlength="20" required></div>
 <div class="bookingField"><label class="bookingFieldHead" for="serviceChoice"><span class="bookingFieldIcon" aria-hidden="true">🧰</span>Select Service</label><select id="serviceChoice" required><option value="">Select Service</option></select></div>
+<div class="bookingField" id="bookingQuantityField" hidden><label class="bookingFieldHead" for="bookingQuantityValue"><span class="bookingFieldIcon" aria-hidden="true">➕</span><span id="bookingQuantityLabel">Quantity</span></label><div class="bookingQuantityControl"><button type="button" id="bookingQuantityMinus" aria-label="Decrease quantity">−</button><output id="bookingQuantityValue" aria-live="polite">1</output><button type="button" id="bookingQuantityPlus" aria-label="Increase quantity">+</button><strong id="bookingQuantityTotal">₹0</strong></div><small id="bookingQuantityHint">Total updates automatically.</small></div>
 <div class="bookingField"><label class="bookingFieldHead" for="date"><span class="bookingFieldIcon" aria-hidden="true">🗓️</span>Select Date</label><div class="dateTimeWrap"><input id="date" type="date" required aria-label="Select Date"></div></div>
 <div class="bookingField"><label class="bookingFieldHead" for="time"><span class="bookingFieldIcon" aria-hidden="true">🕒</span>Select Time</label><div class="dateTimeWrap"><input id="time" type="time" required aria-label="Select Time"></div></div>
 <div class="bookingField"><label class="bookingFieldHead" for="address"><span class="bookingFieldIcon" aria-hidden="true">📍</span>Your Address</label><textarea id="address" placeholder="Your Address" maxlength="500" required></textarea></div>
@@ -517,7 +522,7 @@ h2,.promoPosterHeading,.motionBannerHeading{color:#153f83;text-shadow:0 2px 10px
 <span onclick="goTo('logo')">🏠<br>Home</span>
 <span onclick="goTo('services')">▦<br>Services</span>
 <span onclick="goTo('booking')">📅<br>Bookings</span>
-<span onclick="goTo('myOrders')">📋<br>My Orders</span>
+<span id="myOrdersNav" onclick="goTo('myOrders')">📋<br>My Orders</span>
 <span onclick="openShebaMateLiveChat()">💬<br>Live Chat</span>
 </div>
 
@@ -559,6 +564,14 @@ try {
   onSnapshot(doc(db,"settings","public"),aiSnap=>{
     const d=aiSnap.exists()?aiSnap.data():{};
     const config={chatEnabled:d.aiChatEnabled===true,voiceEnabled:d.aiVoiceEnabled===true,phoneEnabled:d.aiPhoneEnabled===true,phoneNumber:String(d.aiPhoneNumber||"").trim()};
+     const customerAppEnabled=d.customerAppEnabled!==false;const disabledNotice=document.getElementById("customerAppDisabledNotice");if(disabledNotice){disabledNotice.hidden=customerAppEnabled;disabledNotice.style.display=customerAppEnabled?"none":"flex";}document.body.style.overflow=customerAppEnabled?"":"hidden";const trackingEnabled=d.trackingEnabled!==false;
+      window.__shebaMatePartnerDetailsEnabled=d.partnerDetailsEnabled!==false;
+      window.__shebaMatePartnerCallEnabled=d.partnerCallEnabled!==false;
+     window.__shebaMateTrackingEnabled=trackingEnabled;
+     const trackingNav=document.getElementById("myOrdersNav");
+     const trackingSection=document.getElementById("myOrders");
+     if(trackingNav)trackingNav.hidden=!trackingEnabled;
+     if(trackingSection&&!trackingEnabled){trackingSection.hidden=true;const trackingList=document.getElementById("myOrdersList");if(trackingList)trackingList.textContent="Booking tracking is temporarily disabled.";}
     window.__shebaMateAIConfig=config;
     window.dispatchEvent(new CustomEvent("shebaMateAISettingsLoaded",{detail:config}));
   },error=>console.warn("AI settings listener:",error?.code||error?.message));
@@ -574,6 +587,15 @@ try {
     }).catch(error=>console.error("Service coverage refresh failed",error));
   },error=>console.error("Service areas listener failed",error));
    onSnapshot(doc(db,"settings","tickerGlow"), (glowDoc) => { const ticker=document.querySelector(".ticker"); if(ticker) ticker.classList.toggle("rubyGlow", !glowDoc.exists() || glowDoc.data().enabled !== false); }, error => console.error("Ticker glow setting listener failed",error));
+   onSnapshot(doc(db,"settings","tickerText"), (textDoc) => {
+     const tickerText=document.getElementById("tickerText");
+     if(!tickerText)return;
+     if(!textDoc.exists()){tickerText.textContent="✨ Welcome to ShebaMate | Book Your Home Service Today | Quality Service at Your Doorstep ✨";tickerText.hidden=false;return;}
+     const data=textDoc.data();
+     const message=data.deleted===true?"":String(data.text||"");
+     tickerText.textContent=message;
+     tickerText.hidden=!message;
+   }, error => console.error("Ticker text setting listener failed",error));
 onSnapshot(doc(db,"settings","festivalDecorations"),snap=>{const d=snap.exists()?snap.data():{};
  festivalDecorationSettings={enabled:d.enabled!==false,lights:d.lights!==false,flowers:d.flowers!==false,speed:["slow","normal","fast"].includes(d.speed)?d.speed:"normal"};
  applyFestivalDecorations();
@@ -670,6 +692,10 @@ onSnapshot(doc(db,"settings","festivalDecorations"),snap=>{const d=snap.exists()
         category: service.category || "",
         categoryKey: service.categoryKey || "",
         price: Number(service.price) || 0,
+        offerEnabled: service.offerEnabled === true,
+        offerOriginalPrice: Number.isFinite(Number(service.offerOriginalPrice)) ? Number(service.offerOriginalPrice) : 0,
+        offerPrice: Number.isFinite(Number(service.offerPrice)) ? Number(service.offerPrice) : 0,
+        offerDiscountPercent: Number.isFinite(Number(service.offerDiscountPercent)) ? Number(service.offerDiscountPercent) : 0,
         pricingType: service.pricingType || "Fixed Price",
         icon: service.icon || "🧹",
         image: service.image || "",
@@ -1066,7 +1092,7 @@ function updateServiceSearchSuggestions(){
   .filter(({service})=>isServiceAvailableInSelectedArea(service))
   .filter(({service})=>normalizeCategoryValue([service.name,service.category,service.categoryKey].filter(Boolean).join(" ")).includes(query))
   .slice(0,7);
- host.innerHTML=matches.length?matches.map(({service,index})=>'<button type="button" class="serviceSearchSuggestion" role="option" data-search-service="'+index+'"><span aria-hidden="true">'+escapeHTML(service.icon||"🧹")+'</span><span>'+escapeHTML(service.name||"Service")+'<small>Starting at ₹'+(Number(service.price)||0)+'</small></span></button>').join(""):'<div class="serviceSearchEmpty">No matching services found</div>';
+ host.innerHTML=matches.length?matches.map(({service,index})=>'<button type="button" class="serviceSearchSuggestion" role="option" data-search-service="'+index+'"><span aria-hidden="true">'+escapeHTML(service.icon||"🧹")+'</span><span>'+escapeHTML(service.name||"Service")+'<small>Starting at '+getServiceStartingPriceLabel(service)+'</small></span></button>').join(""):'<div class="serviceSearchEmpty">No matching services found</div>';
  host.hidden=false;input.setAttribute("aria-expanded","true");
 }
 document.getElementById("serviceSearchInput")?.addEventListener("input",()=>{
@@ -1095,6 +1121,10 @@ document.addEventListener("click",event=>{
   if(host)host.hidden=true;if(input)input.setAttribute("aria-expanded","false");
  }
 });
+function getServiceOfferActive(service){return !!(service&&service.offerEnabled===true&&Number.isFinite(Number(service.offerOriginalPrice))&&Number.isFinite(Number(service.offerPrice))&&Number(service.offerOriginalPrice)>Number(service.offerPrice)&&Number(service.offerPrice)>=0);}
+function getServiceBasePrice(service){return getServiceOfferActive(service)?Number(service.offerPrice):(Number(service?.price)||0);}
+ function getServiceStartingPriceLabel(service){return getServiceOfferActive(service)?'₹'+getServiceBasePrice(service)+' ('+Math.round(Number(service.offerDiscountPercent)||((Number(service.offerOriginalPrice)-Number(service.offerPrice))/Number(service.offerOriginalPrice)*100))+'% OFF; regular ₹'+Number(service.offerOriginalPrice)+')':'₹'+getServiceBasePrice(service);}
+function renderServiceOfferMarkup(service){return getServiceOfferActive(service)?'<span class="serviceOfferPrice"><strong>₹'+Number(service.offerPrice)+'</strong><span class="serviceOfferOriginal">₹'+Number(service.offerOriginalPrice)+'</span><span class="serviceOfferBadge">'+Math.round(Number(service.offerDiscountPercent)||((Number(service.offerOriginalPrice)-Number(service.offerPrice))/Number(service.offerOriginalPrice)*100))+'% OFF</span></span>':'<strong class="price">₹'+(Number(service?.price)||0)+'</strong>';}
 function renderServices(){
  const container=document.getElementById("services");
  const visible=getFilteredServices();
@@ -1108,7 +1138,7 @@ function renderServices(){
     <div class="card serviceCardPremium" role="button" tabindex="0" data-service-index="${i}">
      <div class="servicePic">${s.image?`<img src="${s.image}" alt="" loading="${position<2?"eager":"lazy"}" decoding="async" fetchpriority="${position<2?"high":"low"}">`:escapeHTML(s.icon||"🧹")}</div>
      <div class="info"><h3>${escapeHTML(s.name)}</h3>
-     <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span><strong class="price">₹${Number(s.price)||0}</strong><span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
+     <div class="serviceCardBottom"><span class="serviceStarting">Starting at</span>${renderServiceOfferMarkup(s)}<span class="serviceCardArrow" aria-hidden="true">↗</span></div></div>
     </div>`;
     return card+(!activeCategory&&position===Math.min(7,visible.length-1)?renderPromoPosterCarousel():"");
   }).join("");
@@ -1116,7 +1146,7 @@ function renderServices(){
  }
  document.getElementById("serviceChoice").innerHTML=
  '<option value="">Select Service</option>'+services.filter(s=>isServiceAvailableInSelectedArea(s)).map((s,i)=>{
-   const basePrice=Number(s.price)||0;
+   const basePrice=getServiceBasePrice(s);
    const baseValue=s.name+" - ₹"+basePrice;
    return '<option value="'+escapeHTML(baseValue)+'">'+escapeHTML(baseValue)+'</option>'+
      (s.options||[]).map(option=>{
@@ -1124,7 +1154,40 @@ function renderServices(){
        return '<option value="'+escapeHTML(value)+'">'+escapeHTML(value)+'</option>';
      }).join("");
  }).join("");
+ updateBookingQuantityControl();
 }
+let bookingQuantity=1;
+function getBookingSelection(){
+ const value=document.getElementById("serviceChoice")?.value?.trim()||"";
+ const service=services.find(item=>{const name=String(item.name||"").trim().replace(/\s+/g," ");const selected=value.replace(/\s+/g," ");return name&&(selected===name||selected.startsWith(name+" - "));});
+ const match=value.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/);
+ const unitPrice=Number((match?.[1]||"").replace(/,/g,""))||Number(service?getServiceBasePrice(service):0);
+ return {service,unitPrice};
+}
+function isBookingQuantityEnabled(service){
+ if(!service)return false;
+ const hasPriceOptions=Array.isArray(service.options)&&service.options.some(option=>option&&String(option.name||"").trim()&&Number.isFinite(Number(option.price)));
+ if(hasPriceOptions)return false;
+ return service.quantityControl===true||/hour/i.test(String(service.pricingType||""));
+}
+function updateBookingQuantityControl(){
+ const field=document.getElementById("bookingQuantityField");if(!field)return;
+ const {service,unitPrice}=getBookingSelection();
+ const enabled=isBookingQuantityEnabled(service);
+ field.hidden=!enabled;
+ if(!enabled){bookingQuantity=1;return;}
+ const max=Math.max(1,Math.min(99,Number(service.maxQuantity)||5));bookingQuantity=Math.max(1,Math.min(max,bookingQuantity));
+ const unit=String(service.pricingType||"").toLowerCase().includes("hour")?"hours":"units";
+ document.getElementById("bookingQuantityLabel").textContent=unit==="hours"?"Number of Hours":"Quantity";
+ document.getElementById("bookingQuantityValue").textContent=String(bookingQuantity);
+ document.getElementById("bookingQuantityTotal").textContent="₹"+(unitPrice*bookingQuantity).toLocaleString("en-IN");
+ document.getElementById("bookingQuantityHint").textContent="₹"+unitPrice.toLocaleString("en-IN")+" × "+bookingQuantity+" "+unit+" = ₹"+(unitPrice*bookingQuantity).toLocaleString("en-IN");
+ document.getElementById("bookingQuantityMinus").disabled=bookingQuantity<=1;
+ document.getElementById("bookingQuantityPlus").disabled=bookingQuantity>=max;
+}
+document.getElementById("serviceChoice").addEventListener("change",()=>{bookingQuantity=1;updateBookingQuantityControl();});
+document.getElementById("bookingQuantityMinus").addEventListener("click",()=>{bookingQuantity=Math.max(1,bookingQuantity-1);updateBookingQuantityControl();});
+document.getElementById("bookingQuantityPlus").addEventListener("click",()=>{const {service}=getBookingSelection();const max=Math.max(1,Math.min(99,Number(service?.maxQuantity)||5));bookingQuantity=Math.min(max,bookingQuantity+1);updateBookingQuantityControl();});
 let currentDetailServiceIndex=-1;
 let currentDetailOptionIndex=-1;
 let serviceDetailSlideTimer=null;
@@ -1135,7 +1198,8 @@ function updateDetailOption(){
  const select=document.getElementById("serviceOptionSelect");
  currentDetailOptionIndex=select?Number(select.value):-1;
  const option=currentDetailOptionIndex>=0?(s.options||[])[currentDetailOptionIndex]:null;
- document.getElementById("detailPrice").textContent=option?String(option.price):String(Number(s.price)||0);
+ document.getElementById("detailPrice").textContent=option?String(option.price):String(getServiceBasePrice(s));
+ const selectedOffer=document.getElementById("detailSelectedOffer"); if(selectedOffer) selectedOffer.hidden=!!option||!getServiceOfferActive(s);
  document.querySelectorAll(".serviceOptionCard").forEach((card,index)=>card.classList.toggle("selected",index===currentDetailOptionIndex+1));
 }
 function chooseService(index, optionIndex){
@@ -1144,10 +1208,12 @@ function chooseService(index, optionIndex){
  if(!isServiceAvailableInSelectedArea(service)){alert("This service is not available in your selected area.");return;}
  const selectedIndex=Number.isInteger(optionIndex)?optionIndex:-1;
  const option=selectedIndex>=0?(service.options||[])[selectedIndex]:null;
- const price=option?option.price:(Number(service.price)||0);
+ const price=option?option.price:getServiceBasePrice(service);
  const value=option?service.name+" - "+option.name+" - ₹"+price:service.name+" - ₹"+price;
  const select=document.getElementById("serviceChoice");
  select.value=value;
+ bookingQuantity=1;
+ updateBookingQuantityControl();
  document.getElementById("booking").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openServiceDetails(index){
@@ -1156,7 +1222,7 @@ function openServiceDetails(index){
  if(!isServiceAvailableInSelectedArea(s)){alert("This service is not available in your selected area.");return;}
  currentDetailServiceIndex=index;
  currentDetailOptionIndex=-1;
- const optionCards='<button type="button" class="serviceOptionCard selected" onclick="document.getElementById(\'serviceOptionSelect\').value=-1;updateDetailOption()"><span>Standard</span><strong>₹'+(Number(s.price)||0)+'</strong></button>'+
+ const optionCards='<button type="button" class="serviceOptionCard selected" onclick="document.getElementById(\'serviceOptionSelect\').value=-1;updateDetailOption()"><span>Standard</span><strong>₹'+getServiceBasePrice(s)+'</strong></button>'+
   (s.options||[]).map((option,i)=>'<button type="button" class="serviceOptionCard" onclick="document.getElementById(\'serviceOptionSelect\').value='+i+';updateDetailOption()"><span>'+escapeHTML(option.name)+'</span><strong>₹'+option.price+'</strong></button>').join("");
  const optionsMarkup=(s.options||[]).length?
   '<div class="serviceOptionHeading"><span>Choose your service option</span><small>Price updates automatically</small></div><div class="serviceOptionGrid">'+optionCards+'</div><select id="serviceOptionSelect" class="serviceOptionNative" aria-hidden="true" tabindex="-1"><option value="-1">Standard</option>'+
@@ -1168,10 +1234,10 @@ function openServiceDetails(index){
   <div class="serviceDetailMain">
    <div class="serviceDetailEyebrow">${escapeHTML(s.category||"HOME SERVICE")}</div>
    <h2>${escapeHTML(s.name)}</h2>
-   <div class="servicePriceIntro">Starting price <strong>₹${Number(s.price)||0}</strong>${s.pricingType&&s.pricingType!=="Fixed Price"?'<span class="servicePricingType"> · '+escapeHTML(s.pricingType)+'</span>':""}</div>
+   <div class="servicePriceIntro">Starting price ${getServiceOfferActive(s)?'<span class="serviceOfferPrice"><strong>₹'+Number(s.offerPrice)+'</strong><span class="serviceOfferOriginal">₹'+Number(s.offerOriginalPrice)+'</span><span class="serviceOfferBadge">'+Math.round(Number(s.offerDiscountPercent)||((Number(s.offerOriginalPrice)-Number(s.offerPrice))/Number(s.offerOriginalPrice)*100))+'% OFF</span></span>':'<strong>₹'+(Number(s.price)||0)+'</strong>'}${s.pricingType&&s.pricingType!=="Fixed Price"?'<span class="servicePricingType"> · '+escapeHTML(s.pricingType)+'</span>':""}</div>
    ${optionsMarkup}
   </div>
-  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${Number(s.price)||0}</span></strong></div><button type="button" class="primary" onclick="chooseService(currentDetailServiceIndex,currentDetailOptionIndex);closeServiceDetails();setTimeout(()=>document.getElementById('booking')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">Book This Service <span>→</span></button></div>
+  <div class="serviceDetailFooter"><div class="serviceSelectedPrice"><small>Selected price</small><strong>₹<span id="detailPrice">${getServiceBasePrice(s)}</span></strong><small id="detailSelectedOffer" class="serviceSelectedOffer" ${getServiceOfferActive(s)?'':'hidden'}>${getServiceOfferActive(s)?'Special offer applied':''}</small></div><button type="button" class="primary" onclick="chooseService(currentDetailServiceIndex,currentDetailOptionIndex);closeServiceDetails();setTimeout(()=>document.getElementById('booking')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">Book This Service <span>→</span></button></div>
   <div class="serviceInfoPanels">
    ${(Array.isArray(s.covered)&&s.covered.length)?`<section class="serviceInfoPanel"><h3>What is covered</h3>${s.covered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon covered">✓</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
    ${(Array.isArray(s.notCovered)&&s.notCovered.length)?`<section class="serviceInfoPanel"><h3>What isn’t covered</h3>${s.notCovered.map(item=>`<div class="serviceInfoLine"><span class="serviceInfoIcon not-covered">×</span><span>${escapeHTML(item)}</span></div>`).join("")}</section>`:""}
@@ -1322,7 +1388,7 @@ renderAds();
 renderCategoryBanner();
 document.getElementById("tickerText").textContent=ticker;
 // Native date/time controls provide their own hints; no overlapping custom labels.
-function goTo(id){const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function goTo(id){if(id==="myOrders"&&window.__shebaMateTrackingEnabled===false){alert("Booking tracking is temporarily disabled.");return;}const orders=document.getElementById("myOrders");if(id==="myOrders"){orders.hidden=false;}else{orders.hidden=true;}if(id==="logo"){activeCategory="";document.getElementById("servicesHeading").textContent="Our Services";renderCategoryButtons();renderServices();if(typeof closeServiceDetails==="function")closeServiceDetails();}document.getElementById(id).scrollIntoView({behavior:"smooth"})}
 // Remember customer contact details on this device so repeat bookings are quicker.
 const customerProfileKey="sm2_customer_profile";
 function loadCustomerProfile(){
@@ -1394,7 +1460,7 @@ try{
   const paymentMethod=chosenPayment==="upi"?"upi":"cash_on_service";
   const transactionId=document.getElementById("upiTransactionId")?.value.trim().slice(0,80)||"";
   if(paymentMethod==="upi"&&transactionId.length<6){message.textContent="Please enter the UPI Transaction ID / UTR after payment.";return;}
-  const serviceTotal=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||selectedService?.price||0);const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+  const unitPrice=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||getServiceBasePrice(selectedService)||0);const quantityEnabled=isBookingQuantityEnabled(selectedService);const quantity=quantityEnabled?Math.max(1,Math.min(99,Number(bookingQuantity)||1)):1;const serviceTotal=unitPrice*quantity;const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const completionCode=String(Math.floor(1000+Math.random()*9000));const booking={completionCode,name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",...(quantityEnabled?{quantity,unitPrice,pricingType:String(selectedService.pricingType||"Per Unit").slice(0,40)}:{}),advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
@@ -1428,7 +1494,7 @@ try{
  message.append(successText,referenceLabel,reference,copyButton);
  try {
    const localOrders=load("sm2_orders",[]);
-   localOrders.push({id:saved.id,service:booking.service,serviceName:booking.service.split(" - ")[0].trim(),date:booking.date,time:booking.time,status:"Pending",savedAt:new Date().toISOString()});
+   localOrders.push({id:saved.id,service:booking.service,serviceName:booking.service.split(" - ")[0].trim(),date:booking.date,time:booking.time,status:"Pending",completionCode,savedAt:new Date().toISOString()});
    localStorage.setItem("sm2_orders",JSON.stringify(localOrders));
    renderSavedBookingIds();
  } catch(cacheError) {
@@ -1475,10 +1541,10 @@ document.getElementById("notificationBell").addEventListener("click",()=>{
 document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
 document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
 
-const orderStatusNames=["Pending","Accepted","In Progress","Completed","Cancelled"];
+const orderStatusNames=["Pending","Accepted","On the way","Arrived","In Progress","Completed","Cancelled"];
 function normalizeOrderStatus(value){
  const status=String(value||"Pending").trim().toLowerCase();
- if(status==="in progress"||status==="in-progress")return "In Progress";
+ if(status==="on the way"||status==="arrived")return "Accepted";if(status==="in progress"||status==="in-progress")return "In Progress";
  const found=orderStatusNames.find(item=>item.toLowerCase()===status);
  return found||"Pending";
 }
@@ -1506,8 +1572,9 @@ async function renderSavedBookingIds(){
   if(order.date){const date=document.createElement("p");date.textContent="Date: "+order.date;card.appendChild(date);}
   if(order.time){const time=document.createElement("p");time.textContent="Time: "+order.time;card.appendChild(time);}
   const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[normalizeOrderStatus(order.status)];card.appendChild(status);
-  if(order.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+order.partnerName;card.appendChild(partner);}
-  if(order.partnerPhone){const call=document.createElement("a");call.href="tel:"+order.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+order.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
+  // Partner details are fetched from gated documents only after acceptance.
+  delete order.partnerName; delete order.partnerPhone;
+  if(/^\d{4}$/.test(String(order.completionCode||""))){const codeLine=document.createElement("p");codeLine.textContent="কাজ শেষের ৪ সংখ্যার কোড: "+order.completionCode;codeLine.style.cssText="padding:10px;border-radius:9px;background:#fff4d2;color:#704b00;font-weight:800;letter-spacing:2px;";card.appendChild(codeLine);}
   const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
   const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
@@ -1523,11 +1590,19 @@ async function renderSavedBookingIds(){
     const trackingData=snap.data();
     const latest=normalizeOrderStatus(trackingData.status);
     order.status=latest;
-    if(trackingData.partnerName)order.partnerName=String(trackingData.partnerName);
-    if(trackingData.partnerPhone)order.partnerPhone=String(trackingData.partnerPhone);
+    delete order.partnerName; delete order.partnerPhone;
     const card=cardsHost.querySelector('[data-order-id="'+CSS.escape(order.id)+'"]');
     const badge=card?.querySelector(".orderStatusBadge");
     if(badge){badge.textContent=latest;badge.className="orderStatusBadge "+statusClassName(latest);}
+    if(latest==="Accepted" && card && window.__shebaMatePartnerDetailsEnabled!==false){
+     const db=window.shebaMateFirebase.db,getDoc=window.shebaMateFirebase.getDoc,doc=window.shebaMateFirebase.doc;
+     const assignment=await getDoc(doc(db,"partnerAssignments",order.id));
+     if(assignment.exists()){
+      const partnerName=String(assignment.data().partnerName||"");order.partnerName=partnerName;
+      if(partnerName){const line=document.createElement("p");line.textContent="পার্টনার: "+partnerName;card.appendChild(line);}
+      if(window.__shebaMatePartnerCallEnabled!==false){const contact=await getDoc(doc(db,"partnerContacts",order.id));if(contact.exists()){const phone=String(contact.data().partnerPhone||"");order.partnerPhone=phone;if(phone){const call=document.createElement("a");call.href="tel:"+phone;call.textContent="পার্টনারকে ফোন করুন: "+phone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}}}
+     }
+    }
    }catch(error){console.warn("Could not refresh order status for",order.id,error);}
   }));
   try{localStorage.setItem("sm2_orders",JSON.stringify(localOrders));}catch(error){}
@@ -1535,6 +1610,7 @@ async function renderSavedBookingIds(){
  }
 }
 async function showMyOrders(){
+if(window.__shebaMateTrackingEnabled===false){const blockedList=document.getElementById("myOrdersList");if(blockedList)blockedList.textContent="Booking tracking is temporarily disabled.";return;}
 const reference=document.getElementById("ordersReference").value.trim();
 const list=document.getElementById("myOrdersList");
 list.innerHTML="";
@@ -1557,8 +1633,26 @@ try{
  const refLine=document.createElement("p");refLine.textContent="Reference: "+reference;card.appendChild(refLine);
  const currentStatus=normalizeOrderStatus(data.status);
  const status=document.createElement("span");status.className="status";status.textContent="অবস্থা: "+({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[currentStatus];card.appendChild(status);
- if(data.partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+data.partnerName;card.appendChild(partner);}
- if(data.partnerPhone){const call=document.createElement("a");call.href="tel:"+data.partnerPhone;call.textContent="পার্টনারকে ফোন করুন: "+data.partnerPhone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}
+ if(currentStatus==="Cancelled"){
+  const cancelled=document.createElement("div");cancelled.className="trackingCancelled";cancelled.textContent="এই বুকিংটি বাতিল করা হয়েছে। প্রয়োজনে Sheba Mate Support-এর সঙ্গে যোগাযোগ করুন।";card.appendChild(cancelled);
+ }else{
+  const steps=[["Pending","অপেক্ষা করছে"],["Accepted","পার্টনার আসছে"],["In Progress","কাজ চলছে"],["Completed","কাজ শেষ"]];
+  const currentIndex=steps.findIndex(step=>step[0]===currentStatus);
+  const timeline=document.createElement("div");timeline.className="trackingTimeline";timeline.setAttribute("aria-label","Booking progress");
+  steps.forEach((step,index)=>{
+   const item=document.createElement("div");item.className="trackingStep"+(index<currentIndex?" done":index===currentIndex?" current":"");
+   const label=document.createElement("span");label.textContent=step[1];item.appendChild(label);timeline.appendChild(item);
+  });
+  card.appendChild(timeline);
+ }
+ if(currentStatus==="Accepted" && window.__shebaMatePartnerDetailsEnabled!==false){
+  const assignment=await window.shebaMateFirebase.getDoc(window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"partnerAssignments",reference));
+  if(assignment.exists()){
+   const partnerName=String(assignment.data().partnerName||"");
+   if(partnerName){const partner=document.createElement("p");partner.textContent="পার্টনার: "+partnerName;card.appendChild(partner);}
+   if(window.__shebaMatePartnerCallEnabled!==false){const contact=await window.shebaMateFirebase.getDoc(window.shebaMateFirebase.doc(window.shebaMateFirebase.db,"partnerContacts",reference));if(contact.exists()){const phone=String(contact.data().partnerPhone||"");if(phone){const call=document.createElement("a");call.href="tel:"+phone;call.textContent="পার্টনারকে ফোন করুন: "+phone;call.style.cssText="display:inline-block;margin:6px 0;color:#087a43;font-weight:700;";card.appendChild(call);}}}
+  }
+ }
  if(data.updatedAt?.toDate){
   const updated=document.createElement("p");updated.textContent="Last updated: "+data.updatedAt.toDate().toLocaleString();card.appendChild(updated);
  }
@@ -1733,12 +1827,12 @@ body.festival-flowers-off .categoryBannerGarland,body.festival-flowers-off .fest
   const asksArea=!!areaMatch||asksMyArea||/(কোন এলাকায়|কোন এলাকায়|এলাকাভিত্তিক|এলাকার সার্ভিস|service area|which area)/i.test(normalized);
   if(asksArea&&!area)return locationConfig.enabled?(bn?"তোমার সার্ভিস এরিয়া এখনো সিলেক্ট করা নেই। লোকেশন বেছে নাও, অথবা এলাকার নাম লিখে জিজ্ঞেস করো।":hi?"आपका सर्विस एरिया चुना नहीं गया है। कृपया इलाका चुनें।":"Your service area isn't selected yet. Please select a location or mention its name."):(bn?"Admin Panel-এ এখন লোকেশনভিত্তিক সীমাবদ্ধতা বন্ধ আছে। নির্দিষ্ট এলাকার নাম দিলে তালিকায় আছে কি না দেখে বলতে পারব।":"Location restrictions are off in the Admin Panel. Tell me the area name and I'll check whether it's listed.");
   if(area&&area.enabled===false)return bn?"দুঃখিত, "+(area.name||"এই")+" এলাকাটি Admin Panel-এ বন্ধ আছে। তাই সেখানে সার্ভিস চালু নেই।":hi?"क्षमा करें, यह इलाका Admin Panel में बंद है।":"Sorry, this area is disabled in the Admin Panel.";
-  if(asksArea&&area){if(locationConfig.enabled&&!Array.isArray(area.serviceIds))return bn?"এই এলাকার সার্ভিস তালিকা Admin Panel-এ এখনো সম্পূর্ণভাবে সেট করা নেই। Sheba Mate টিমের সঙ্গে যোগাযোগ করো।":"Area service availability has not been fully configured in the Admin Panel. Please contact Sheba Mate support.";const ids=Array.isArray(area.serviceIds)?area.serviceIds:[],available=locationConfig.enabled?servicesNow.filter(s=>ids.includes(s.id)):servicesNow;if(listIntent||!serviceWords.test(normalized))return available.length?(bn?"এই এলাকায় পাওয়া যাচ্ছে:\n":"Available in this area:\n")+available.map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু নেই।":"No services are currently enabled for this area.");}
-  if(listIntent){if(locationConfig.enabled&&!selected)return bn?"সার্ভিসের তালিকা ও দাম দেখতে আগে তোমার সার্ভিস এরিয়া সিলেক্ট করো। তাহলে শুধু তোমার এলাকায় চালু সার্ভিসগুলো দেখাতে পারব।":"Please select your service area first so I can show only the services and prices available there.";if(locationConfig.enabled&&!Array.isArray(selected.serviceIds))return bn?"তোমার নির্বাচিত এলাকার সার্ভিস তালিকা Admin Panel-এ সম্পূর্ণভাবে সেট করা নেই।":"The selected area has no complete service-availability configuration in the Admin Panel.";const available=servicesNow.filter(s=>!locationConfig.enabled||selected.serviceIds.includes(s.id));return available.length?(bn?"বর্তমানে চালু সার্ভিস ও শুরুর দাম:\n":"Currently active services and starting prices:\n")+available.slice(0,30).map(s=>s.name+" — ₹"+Number(s.price||0)).join("\n"):(bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু নেই।":"No services are currently enabled in this area.");}
+  if(asksArea&&area){if(locationConfig.enabled&&!Array.isArray(area.serviceIds))return bn?"এই এলাকার সার্ভিস তালিকা Admin Panel-এ এখনো সম্পূর্ণভাবে সেট করা নেই। Sheba Mate টিমের সঙ্গে যোগাযোগ করো।":"Area service availability has not been fully configured in the Admin Panel. Please contact Sheba Mate support.";const ids=Array.isArray(area.serviceIds)?area.serviceIds:[],available=locationConfig.enabled?servicesNow.filter(s=>ids.includes(s.id)):servicesNow;if(listIntent||!serviceWords.test(normalized))return available.length?(bn?"এই এলাকায় পাওয়া যাচ্ছে:\n":"Available in this area:\n")+available.map(s=>s.name+" — "+getServiceStartingPriceLabel(s)).join("\n"):(bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু নেই।":"No services are currently enabled for this area.");}
+  if(listIntent){if(locationConfig.enabled&&!selected)return bn?"সার্ভিসের তালিকা ও দাম দেখতে আগে তোমার সার্ভিস এরিয়া সিলেক্ট করো। তাহলে শুধু তোমার এলাকায় চালু সার্ভিসগুলো দেখাতে পারব।":"Please select your service area first so I can show only the services and prices available there.";if(locationConfig.enabled&&!Array.isArray(selected.serviceIds))return bn?"তোমার নির্বাচিত এলাকার সার্ভিস তালিকা Admin Panel-এ সম্পূর্ণভাবে সেট করা নেই।":"The selected area has no complete service-availability configuration in the Admin Panel.";const available=servicesNow.filter(s=>!locationConfig.enabled||selected.serviceIds.includes(s.id));return available.length?(bn?"বর্তমানে চালু সার্ভিস ও শুরুর দাম:\n":"Currently active services and starting prices:\n")+available.slice(0,30).map(s=>s.name+" — "+getServiceStartingPriceLabel(s)).join("\n"):(bn?"এই এলাকায় বর্তমানে কোনো সার্ভিস চালু নেই।":"No services are currently enabled in this area.");}
   const aliases={"water tank cleaning":["water tank","tank cleaning","ওয়াটার ট্যাংক","ওয়াটার ট্যাংক","ট্যাংক ক্লিনিং","ট্যাংক পরিষ্কার","জলের ট্যাংক","पानी की टंकी","टंकी की सफाई"],"home cleaning":["ঘর পরিষ্কার","বাড়ি পরিষ্কার","বাড়ি পরিষ্কার","হোম ক্লিনিং","घर की सफाई"],"kitchen cleaning":["রান্নাঘর পরিষ্কার","কিচেন ক্লিনিং","रसोई की सफाई"],"bathroom cleaning":["বাথরুম পরিষ্কার","বাথরুম ক্লিনিং","स्नानघर की सफाई"],"toilet cleaning":["টয়লেট পরিষ্কার","টয়লেট পরিষ্কার","টয়লেট ক্লিনিং","शौचालय की सफाई"],"painter service":["পেইন্টার","পেন্টিং","রং করা","বাড়ি রং","पेंटिंग"],"bike wash":["বাইক ধোয়া","বাইক ধোয়া","মোটরসাইকেল পরিষ্কার"],"car wash":["গাড়ি ধোয়া","গাড়ি ধোয়া","কার ওয়াশ","कार धुलाई"]};
   const qClean=clean(normalized);
   const matched=servicesNow.find(s=>{const name=clean(s.name);if(name&&(qClean===name||qClean.includes(name)))return true;const key=Object.keys(aliases).find(k=>clean(k)===name);return !!(key&&aliases[key].some(a=>qClean.includes(clean(a))));});
-  if(matched){if(locationConfig.enabled&&!area)return bn?"এই সার্ভিসটি তোমার এলাকায় পাওয়া যায় কি না নিশ্চিত করতে আগে সার্ভিস এরিয়া সিলেক্ট করো।":"Please select or mention your service area so I can confirm whether this service is available there.";if(locationConfig.enabled&&area){if(!Array.isArray(area.serviceIds))return bn?"এই এলাকার সার্ভিস তালিকা Admin Panel-এ সম্পূর্ণভাবে সেট করা নেই।":"Area service availability is not fully configured in the Admin Panel.";if(!area.serviceIds.includes(matched.id))return bn?"দুঃখিত, "+matched.name+" সার্ভিসটি "+(area.name||"এই")+" এলাকায় চালু নেই।":"Sorry, "+matched.name+" is not enabled in this area.";}return (bn?"হ্যাঁ! "+matched.name+" সার্ভিসটি বর্তমানে চালু আছে। শুরুর দাম ₹":hi?"हाँ! "+matched.name+" सेवा उपलब्ध है। शुरुआती कीमत ₹":"Yes! "+matched.name+" is currently available. Starting price ₹")+Number(matched.price||0)+". "+String(matched.description||"");}
+  if(matched){if(locationConfig.enabled&&!area)return bn?"এই সার্ভিসটি তোমার এলাকায় পাওয়া যায় কি না নিশ্চিত করতে আগে সার্ভিস এরিয়া সিলেক্ট করো।":"Please select or mention your service area so I can confirm whether this service is available there.";if(locationConfig.enabled&&area){if(!Array.isArray(area.serviceIds))return bn?"এই এলাকার সার্ভিস তালিকা Admin Panel-এ সম্পূর্ণভাবে সেট করা নেই।":"Area service availability is not fully configured in the Admin Panel.";if(!area.serviceIds.includes(matched.id))return bn?"দুঃখিত, "+matched.name+" সার্ভিসটি "+(area.name||"এই")+" এলাকায় চালু নেই।":"Sorry, "+matched.name+" is not enabled in this area.";}return (bn?"হ্যাঁ! "+matched.name+" সার্ভিসটি বর্তমানে চালু আছে। শুরুর দাম ":hi?"हाँ! "+matched.name+" सेवा उपलब्ध है। शुरुआती कीमत ":"Yes! "+matched.name+" is currently available. Starting price ")+getServiceStartingPriceLabel(matched)+". "+String(matched.description||"");}
   if(priceIntent)return bn?"কোন সার্ভিসটির দাম জানতে চাও? সার্ভিসের নামটা লিখে দাও।":"Which service would you like the price for? Please mention its name.";
   const asksAvailability=/(আছে|পাওয়া যাবে|পাওয়া যাবে|পাওয়া যায়|পাওয়া যায়|চালু|available|do you|offer|provide|करते हैं|मिलती है|उपलब्ध)/i.test(normalized);
   if(asksAvailability||serviceWords.test(normalized)){const candidate=raw.replace(/(আমাদের|তোমাদের|আপনাদের|কি|কী|আছে|পাওয়া যাবে|পাওয়া যাবে|সার্ভিস|service|পরিষেবা|সেবা|available|do you|offer|provide|হবে|করো|করেন)/gi," ").replace(/\s+/g," ").trim();return bn?"দুঃখিত, "+(candidate||"এই")+" সার্ভিসটি Admin Panel-এর চালু সার্ভিস তালিকায় নেই। তাই এখন এটি উপলভ্য নয়।":hi?"क्षमा करें, यह सेवा Admin Panel की सक्रिय सूची में नहीं है।":"Sorry, "+(candidate||"That service")+" is not in the active service list in the Admin Panel, so it isn't currently available.";}
