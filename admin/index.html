@@ -990,19 +990,28 @@ function loadAdminBookings() {
       partnerEmail.type = "email"; partnerEmail.maxLength = 160; partnerEmail.placeholder = "Partner login email";
       partnerEmail.value = String(item.partnerEmail || "");
       partnerEmail.setAttribute("aria-label", "Partner login email");
+      const partnerEarning = document.createElement("input");
+      partnerEarning.type = "number"; partnerEarning.min = "0"; partnerEarning.max = "1000000"; partnerEarning.step = "1"; partnerEarning.placeholder = "Partner earning (₹)";
+      partnerEarning.value = String(item.partnerEarning ?? "");
+      partnerEarning.setAttribute("aria-label", "Partner earning amount");
+      const payoutStatus = document.createElement("select");
+      [["pending","Payout Pending"],["paid","Payout Paid"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;payoutStatus.appendChild(option);});
+      payoutStatus.value = item.payoutStatus==="paid"?"paid":"pending";
       const assignPartner = document.createElement("button");
       assignPartner.type = "button"; assignPartner.textContent = "Save Partner";
       assignPartner.addEventListener("click", async () => {
         const name = partnerName.value.trim().slice(0,80);
         const phone = partnerPhone.value.trim().slice(0,20);
         const email = partnerEmail.value.trim().toLowerCase().slice(0,160);
+        const earning = Number(partnerEarning.value || 0);
+        if (!Number.isFinite(earning) || earning < 0 || earning > 1000000) { serviceMessage.textContent = "Enter a valid partner earning amount."; return; }
         if (!name || phone.replace(/\\D/g,"").length < 7 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
           serviceMessage.textContent = "Enter partner name, valid phone and partner login email.";
           return;
         }
         assignPartner.disabled = true; assignPartner.textContent = "Saving...";
         try {
-          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,service:String(item.service||"").slice(0,160),date:String(item.date||"").slice(0,40),time:String(item.time||"").slice(0,40),serviceAreaName:String(item.serviceAreaName||"").slice(0,120),itemCount:Number(item.itemCount||item.quantity||1),totalPrice:Number(item.totalPrice||item.price||0),updatedAt:serverTimestamp()});
+          await setDoc(doc(db, "partnerAssignments", bookingDoc.id), {partnerUid:email,partnerName:name,accepted:false,rejected:false,service:String(item.service||"").slice(0,160),date:String(item.date||"").slice(0,40),time:String(item.time||"").slice(0,40),serviceAreaName:String(item.serviceAreaName||"").slice(0,120),itemCount:Number(item.itemCount||item.quantity||1),totalPrice:Number(item.totalPrice||item.price||0),partnerEarning:earning,payoutStatus:payoutStatus.value,updatedAt:serverTimestamp()});
           await setDoc(doc(db, "partnerContacts", bookingDoc.id), {partnerPhone:phone,updatedAt:serverTimestamp()});
           // Assignment is not acceptance: customer tracking remains Pending until partner accepts.
           await setDoc(doc(db, "orderTracking", bookingDoc.id), {status:"Pending",updatedAt:serverTimestamp(),...(item.paymentStatus==="paid_verified"?{paymentStatus:"paid_verified"}:{})});
@@ -1012,7 +1021,7 @@ function loadAdminBookings() {
           serviceMessage.textContent = "Partner assignment failed: " + (error.code || error.message || "unknown error");
         } finally { assignPartner.disabled = false; }
       });
-      partnerBox.append(partnerName, partnerPhone, partnerEmail);
+      partnerBox.append(partnerName, partnerPhone, partnerEmail, partnerEarning, payoutStatus);
       row.appendChild(partnerBox);
       row.appendChild(assignPartner);
       const status = document.createElement("select");
