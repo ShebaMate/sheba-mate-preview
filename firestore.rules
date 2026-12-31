@@ -3,9 +3,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
+    function isSuperAdmin() {
       return request.auth != null
         && request.auth.uid == 'RBoq3WhdjaUkkOiXu5AaRhHLIU33';
+    }
+
+    // Keep the current single-owner admin behavior until scoped admin roles are securely introduced.
+    function isAdmin() {
+      return isSuperAdmin();
     }
 
     function validBooking() {
@@ -235,9 +240,29 @@ service cloud.firestore {
     }
 
     match /settings/{settingsId} {
-      // Admins may read every settings document; customers may read only public app settings.
+      // Customers may read only app settings required by the current Preview experience.
       allow read: if isAdmin() || settingsId in ['public', 'serviceCoverage', 'whatsapp', 'upiPaymentPreview', 'tickerGlow', 'tickerText'];
-      allow write: if isAdmin();
+      // Payment configuration is explicitly reserved for the Super Admin, even after scoped admin roles are added.
+      allow write: if settingsId == 'upiPaymentPreview' ? isSuperAdmin() : isAdmin();
+    }
+
+    // Append-only record of central payment-setting changes. Never store UPI IDs or gateway secrets here.
+    match /paymentAuditLogs/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSuperAdmin()
+        && request.resource.data.keys().hasAll(['actorUid', 'action', 'cashEnabled', 'upiEnabled', 'advanceAmount', 'payeeName', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['actorUid', 'action', 'cashEnabled', 'upiEnabled', 'advanceAmount', 'payeeName', 'updatedAt'])
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.action == 'payment_settings_updated'
+        && request.resource.data.cashEnabled is bool
+        && request.resource.data.upiEnabled is bool
+        && request.resource.data.advanceAmount is number
+        && request.resource.data.advanceAmount >= 1
+        && request.resource.data.advanceAmount <= 100000
+        && request.resource.data.payeeName is string
+        && request.resource.data.payeeName.size() <= 80
+        && request.resource.data.updatedAt is timestamp;
+      allow update, delete: if false;
     }
 
     match /categories/{categoryId} {
