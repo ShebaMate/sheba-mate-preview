@@ -1460,7 +1460,7 @@ try{
   const paymentMethod=chosenPayment==="upi"?"upi":"cash_on_service";
   const transactionId=document.getElementById("upiTransactionId")?.value.trim().slice(0,80)||"";
   if(paymentMethod==="upi"&&transactionId.length<6){message.textContent="Please enter the UPI Transaction ID / UTR after payment.";return;}
-  const unitPrice=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||getServiceBasePrice(selectedService)||0);const quantityEnabled=isBookingQuantityEnabled(selectedService);const quantity=quantityEnabled?Math.max(1,Math.min(99,Number(bookingQuantity)||1)):1;const serviceTotal=unitPrice*quantity;const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const booking={name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",...(quantityEnabled?{quantity,unitPrice,pricingType:String(selectedService.pricingType||"Per Unit").slice(0,40)}:{}),advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
+  const unitPrice=Number((selectedServiceValue.match(/₹\s*([\d,]+(?:\.\d{1,2})?)/)||[])[1]?.replace(/,/g,"")||getServiceBasePrice(selectedService)||0);const quantityEnabled=isBookingQuantityEnabled(selectedService);const quantity=quantityEnabled?Math.max(1,Math.min(99,Number(bookingQuantity)||1)):1;const serviceTotal=unitPrice*quantity;const advanceAmount=paymentMethod==="upi"?Number(shebaMateUpiConfig.advanceAmount||49):0;const completionCode=String(Math.floor(1000+Math.random()*9000));const booking={completionCode,name:document.getElementById("customer").value.trim().slice(0,80),phone:document.getElementById("phone").value.trim().slice(0,20),service:selectedServiceValue,...(selectedService?.id?{serviceId:String(selectedService.id).slice(0,200)}:{}),date:document.getElementById("date").value,time:document.getElementById("time").value,address:document.getElementById("address").value.trim().slice(0,500),extra:document.getElementById("extra").value.trim().slice(0,1000),status:"Pending",paymentMethod,paymentStatus:paymentMethod==="upi"?"pending_verification":"pending",...(quantityEnabled?{quantity,unitPrice,pricingType:String(selectedService.pricingType||"Per Unit").slice(0,40)}:{}),advanceAmount,totalPrice:serviceTotal,balanceDue:Math.max(0,serviceTotal-advanceAmount),...(paymentMethod==="upi"?{transactionId}:{}),...(locationConfig.enabled?{serviceAreaId:String(chosenArea.id).slice(0,200),serviceAreaName:String(chosenArea.name).slice(0,120)}:{}),createdAt:window.shebaMateFirebase.serverTimestamp()};
  if(booking.name.length<2||booking.phone.length<7||!booking.service||!booking.date||!booking.time||booking.address.length<5){message.textContent="Please check: name (2+ characters), mobile (7+ digits), service, date, time and address (5+ characters) are required.";return;}
  // Persist customer details at submission time as a reliable fallback to input events.
  try{localStorage.setItem(customerProfileKey,JSON.stringify({name:booking.name,phone:booking.phone,address:booking.address}));}catch(profileError){console.warn("Could not save customer details.",profileError);}
@@ -1494,7 +1494,7 @@ try{
  message.append(successText,referenceLabel,reference,copyButton);
  try {
    const localOrders=load("sm2_orders",[]);
-   localOrders.push({id:saved.id,service:booking.service,serviceName:booking.service.split(" - ")[0].trim(),date:booking.date,time:booking.time,status:"Pending",savedAt:new Date().toISOString()});
+   localOrders.push({id:saved.id,service:booking.service,serviceName:booking.service.split(" - ")[0].trim(),date:booking.date,time:booking.time,status:"Pending",completionCode,savedAt:new Date().toISOString()});
    localStorage.setItem("sm2_orders",JSON.stringify(localOrders));
    renderSavedBookingIds();
  } catch(cacheError) {
@@ -1541,10 +1541,10 @@ document.getElementById("notificationBell").addEventListener("click",()=>{
 document.getElementById("notificationClose").addEventListener("click",()=>document.getElementById("notificationInbox").classList.remove("open"));
 document.getElementById("notificationInbox").addEventListener("click",event=>{if(event.target.id==="notificationInbox")event.currentTarget.classList.remove("open");});
 
-const orderStatusNames=["Pending","Accepted","In Progress","Completed","Cancelled"];
+const orderStatusNames=["Pending","Accepted","On the way","Arrived","In Progress","Completed","Cancelled"];
 function normalizeOrderStatus(value){
  const status=String(value||"Pending").trim().toLowerCase();
- if(status==="in progress"||status==="in-progress")return "In Progress";
+ if(status==="on the way"||status==="arrived")return "Accepted";if(status==="in progress"||status==="in-progress")return "In Progress";
  const found=orderStatusNames.find(item=>item.toLowerCase()===status);
  return found||"Pending";
 }
@@ -1574,6 +1574,7 @@ async function renderSavedBookingIds(){
   const status=document.createElement("span");status.className="orderStatusBadge "+statusClassName(normalizeOrderStatus(order.status));status.textContent=({Pending:"অপেক্ষা করছে",Accepted:"পার্টনার আসছে","In Progress":"কাজ চলছে",Completed:"কাজ শেষ",Cancelled:"বাতিল"})[normalizeOrderStatus(order.status)];card.appendChild(status);
   // Partner details are fetched from gated documents only after acceptance.
   delete order.partnerName; delete order.partnerPhone;
+  if(/^\d{4}$/.test(String(order.completionCode||""))){const codeLine=document.createElement("p");codeLine.textContent="কাজ শেষের ৪ সংখ্যার কোড: "+order.completionCode;codeLine.style.cssText="padding:10px;border-radius:9px;background:#fff4d2;color:#704b00;font-weight:800;letter-spacing:2px;";card.appendChild(codeLine);}
   const idLine=document.createElement("p");idLine.textContent="Booking ID: "+order.id;card.appendChild(idLine);
   const copy=document.createElement("button");copy.type="button";copy.className="primary";copy.textContent="Copy Booking ID";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(order.id);copy.textContent="Copied ✓";}catch(error){window.prompt("Copy your Booking ID:",order.id);}});
