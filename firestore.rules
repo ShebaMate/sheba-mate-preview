@@ -142,7 +142,8 @@ service cloud.firestore {
     match /partnerAssignments/{bookingId} {
       allow get: if isAdmin()
         || (request.auth != null && resource.data.partnerUid == request.auth.token.email)
-        || (get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+        || (request.auth != null
+          && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
           && resource.data.accepted == true
           && get(/databases/$(database)/documents/settings/public).data.partnerDetailsEnabled != false);
       allow list: if request.auth != null && resource.data.partnerUid == request.auth.token.email;
@@ -184,7 +185,8 @@ service cloud.firestore {
 
     match /partnerContacts/{bookingId} {
       allow get: if isAdmin()
-        || (get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
+        || (request.auth != null
+          && get(/databases/$(database)/documents/orderTracking/$(bookingId)).data.status == 'Accepted'
           && get(/databases/$(database)/documents/partnerAssignments/$(bookingId)).data.accepted == true
           && get(/databases/$(database)/documents/settings/public).data.partnerCallEnabled != false);
       allow list: if false;
